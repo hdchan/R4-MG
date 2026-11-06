@@ -1,8 +1,8 @@
+import io
 import os
 import shutil
 from copy import deepcopy
 from pathlib import Path
-from typing import List, Optional
 
 from PIL import Image
 
@@ -23,13 +23,12 @@ from AppCore.Service.WebSocket.WebSocketServiceProtocol import WebSocketServiceP
 from .DataSourceImageResourceDeployerProtocol import (
     DataSourceImageResourceDeployerProtocol,
 )
-from .Events import (
-    DataSourceImageResourceDeployerStateUpdatedEvent,
-    # PublishStagedCardResourcesEvent,
-    ProductionCardResourcesLoadEvent
-)
 from .DataSourceRecentPublished import DataSourceRecentPublished
-import io
+from .Events import (  # PublishStagedCardResourcesEvent,
+    DataSourceImageResourceDeployerStateUpdatedEvent,
+    ProductionCardResourcesLoadEvent,
+)
+
 PNG_EXTENSION = 'png'
 
 
@@ -62,17 +61,18 @@ class DataSourceImageResourceDeployer(DataSourceImageResourceDeployerProtocol, T
         self._configuration_manager = configuration_manager
         self._image_resource_processor_provider = image_resource_processor_provider
         self._data_source_recent_published = data_source_recent_published
-        self._deployment_resources: List[DeploymentCardResource] = []
+        self._deployment_resources: list[DeploymentCardResource] = []
         self._is_publishing = False
         self._can_publish_staged_resources = False
 
         self._observation_tower.subscribe(self, LocalCardResourceFetchEvent)
 
     @property
-    def deployment_resources(self) -> List[DeploymentCardResource]:
+    def deployment_resources(self) -> list[DeploymentCardResource]:
         return self._deployment_resources
 
-    def deployment_resource_for_file_name(self, file_name: str) -> Optional[DeploymentCardResource]:
+    # May need to copy or create unmutable copy
+    def deployment_resource_for_file_name(self, file_name: str) -> DeploymentCardResource | None:
         results = list(filter(lambda x: x.production_resource.file_name_with_ext ==
                        file_name, self.deployment_resources))
         if len(results) == 0:
@@ -121,7 +121,7 @@ class DataSourceImageResourceDeployer(DataSourceImageResourceDeployerProtocol, T
         self._observation_tower.notify(start_load_event)
 
         self._generate_directories_if_needed()
-        deployment_resources: List[DeploymentCardResource] = []
+        deployment_resources: list[DeploymentCardResource] = []
         file_list = os.listdir(self._configuration.production_dir_path)
 
         for production_file_name_with_ext in file_list[:]:
@@ -166,7 +166,7 @@ class DataSourceImageResourceDeployer(DataSourceImageResourceDeployerProtocol, T
         self._observation_tower.notify(finish_load_event)
         self._notify_state_changed()
 
-    def latest_deployment_resource(self, deployment_resource: DeploymentCardResource) -> Optional[DeploymentCardResource]:
+    def latest_deployment_resource(self, deployment_resource: DeploymentCardResource) -> DeploymentCardResource | None:
         for r in self._deployment_resources:
             if r.production_resource == deployment_resource.production_resource:
                 return r
@@ -292,7 +292,7 @@ class DataSourceImageResourceDeployer(DataSourceImageResourceDeployerProtocol, T
             self._notify_state_changed()
             raise Exception(error)
 
-    def generate_new_file(self, file_name: str, placeholder_image_path: Optional[str]):
+    def generate_new_file(self, file_name: str, placeholder_image_path: str | None):
         local_resource = ProductionLocalCardResource(image_dir=self._configuration.production_dir_path,
                                                      image_preview_dir=self._configuration.production_preview_dir_path,
                                                      file_name=file_name,

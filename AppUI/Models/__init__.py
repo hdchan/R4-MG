@@ -1,3 +1,4 @@
 from .DraftListStyleSheet import DraftListStyleSheet
 from .WindowDimensions import WindowDimensions
 from .PlayerStandingsListStyleSheet import PlayerStandingsListStyleSheet
+from .MatchResourceDeploymentSettings import MatchResourceDeploymentSettings

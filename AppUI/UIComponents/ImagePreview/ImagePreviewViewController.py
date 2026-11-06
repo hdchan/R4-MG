@@ -1,4 +1,3 @@
-from typing import Optional
 
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QAction, QClipboard, QGuiApplication, QPixmap
@@ -46,7 +45,7 @@ class ImagePreviewViewController(RWidget, TransmissionReceiverProtocol):
         self._router = app_dependencies_provider.router
         self._websocket_service = app_dependencies_provider.websocket_service
         self._external_app_dependencies_provider = app_dependencies_provider.external_app_dependencies_provider
-        self._local_resource: Optional[LocalCardResource] = None
+        self._local_resource: LocalCardResource | None = None
 
         layout = QVBoxLayout(self)
         self.setLayout(layout)

@@ -48,7 +48,7 @@ class SWUAppConfiguration():
 
 class MutableSWUConfiguration(SWUAppConfiguration):
     def set_deck_list_image_generator_styles(self, value: DeckListImageGeneratorStyles):
-        self._configuration.set_configuration_for_key(self.Keys.DECK_LIST_IMAGE_GENERATOR_STYLES, value.to_data())
+        self._configuration.set_encodable_configuration_for_key(self.Keys.DECK_LIST_IMAGE_GENERATOR_STYLES, value)
 
     def set_search_source(self, source: Configuration.Settings.SearchSource):
         self._configuration.set_configuration_for_key(self.Keys.SEARCH_SOURCE, source.value)

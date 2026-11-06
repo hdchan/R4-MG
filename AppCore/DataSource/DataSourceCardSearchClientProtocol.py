@@ -36,7 +36,7 @@ class DataSourceCardSearchClientProtocol:
     def search_with_result(self,
                            search_configuration: SearchConfiguration,
                            pagination_configuration: PaginationConfiguration) -> DataSourceCardSearchClientSearchResult:
-        raise Exception
+        raise NotImplementedError
 
 
 class DataSourceCardSearchClientProviding:

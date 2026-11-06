@@ -2,15 +2,24 @@
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QFileDialog
-from AppUI.AppDependenciesInternalProviding import \
-    AppDependenciesInternalProviding
+
+from AppUI.AppDependenciesInternalProviding import AppDependenciesInternalProviding
 from AppUI.Configuration import MutableAppUIConfiguration
-from AppUI.Models.PlayerStandingsListStyleSheet import \
-    PlayerStandingsListStyleSheet
-from R4UI import (GridLayout, HorizontalBoxLayout, HorizontalLabeledInputRow,
-                  Label, LineEditInt, LineEditText, PushButton, RBoldLabel,
-                  RHeaderLabel, ScrollArea, VerticalBoxLayout,
-                  VerticalGroupBox)
+from AppUI.Models.PlayerStandingsListStyleSheet import PlayerStandingsListStyleSheet
+from R4UI import (
+    GridLayout,
+    HorizontalBoxLayout,
+    HorizontalLabeledInputRow,
+    Label,
+    LineEditInt,
+    LineEditText,
+    PushButton,
+    RBoldLabel,
+    RHeaderLabel,
+    ScrollArea,
+    VerticalBoxLayout,
+    VerticalGroupBox,
+)
 
 from .SettingsContainerChildProtocol import SettingsContainerChildProtocol
 
@@ -23,12 +32,10 @@ class PlayerStandingsListSettingsViewController(SettingsContainerChildProtocol):
         self._router = app_dependencies_provider.router
         self._mutable_app_ui_configuration = app_dependencies_provider.app_ui_configuration_manager.mutable_configuration()
         self._stylesheet = self._mutable_app_ui_configuration.player_standings_list_styles
-        self._player_standings_folder_dir_path = self._mutable_app_ui_configuration.player_standings_folder_dir_path
 
         self._setup_view()
 
     def _setup_view(self):
-        self._player_standings_folder_dir_path_label = Label(self._mutable_app_ui_configuration.player_standings_folder_dir_path if self._mutable_app_ui_configuration.player_standings_folder_dir_path is not None else "Path not set")
         self._header_text_label = LineEditText(triggered_fn=self._mutable_app_ui_configuration.set_player_standings_header_text)
         self._standings_count_label = LineEditInt(triggered_fn=self._mutable_app_ui_configuration.set_player_standings_count)
 
@@ -75,10 +82,6 @@ class PlayerStandingsListSettingsViewController(SettingsContainerChildProtocol):
                 VerticalBoxLayout([
 
                     VerticalGroupBox([
-                        Label("Player standings directory"),
-                        PushButton("Edit", self._edit_player_standings_folder_dir_path),
-                        self._player_standings_folder_dir_path_label,
-
                         HorizontalLabeledInputRow("Header text", self._header_text_label),
 
                         HorizontalLabeledInputRow("Standings count", self._standings_count_label),
@@ -234,16 +237,6 @@ class PlayerStandingsListSettingsViewController(SettingsContainerChildProtocol):
         self._rank_cell_font_color.set_value(self._stylesheet.rank_cell_font_color)
         self._rank_cell_font_label.setText(self._stylesheet.rank_cell_font_path if self._stylesheet.rank_cell_font_path is not None else "No font selected")
 
-    def _edit_player_standings_folder_dir_path(self):
-        # TODO: get from router
-        directory = QFileDialog.getExistingDirectory(self, 
-                                                     "Select Directory", 
-                                                     self._mutable_app_ui_configuration.player_standings_folder_dir_path)
-        if directory:
-            print(f"Selected directory: {directory}")
-            self._player_standings_folder_dir_path = directory
-            self._player_standings_folder_dir_path_label.set_text(directory)
-
     def _edit_window_header_font(self):
         file_path, _ = QFileDialog.getOpenFileName(self,
                                                    "Select font",
@@ -289,8 +282,6 @@ class PlayerStandingsListSettingsViewController(SettingsContainerChildProtocol):
             self._sync_ui()
 
     def will_apply_settings(self, mutable_app_ui_configuration: MutableAppUIConfiguration) -> MutableAppUIConfiguration:
-        # TODO: refactor, this should not be here
-        mutable_app_ui_configuration.set_player_standings_folder_dir_path(self._player_standings_folder_dir_path)
         mutable_app_ui_configuration.set_player_standings_header_text(self._mutable_app_ui_configuration.player_standings_header_text)
         mutable_app_ui_configuration.set_player_standings_count(self._mutable_app_ui_configuration.player_standings_count)
 

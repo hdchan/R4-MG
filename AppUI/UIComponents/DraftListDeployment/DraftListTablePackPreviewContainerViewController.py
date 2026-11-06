@@ -1,4 +1,3 @@
-from typing import Optional
 
 from AppCore.DataSource.DraftList import DataSourceDraftListProtocol
 from AppCore.DataSource.DraftList.Events import DraftPackUpdatedEvent
@@ -65,7 +64,7 @@ class DraftListTablePackPreviewContainerViewController(RWidget,
         self._sync_ui()
     
     @property
-    def dlp_pack_index(self) -> Optional[int]:
+    def dlp_pack_index(self) -> int | None:
         draft_pack = self._draft_pack
         if draft_pack is None:
             return None
@@ -76,7 +75,7 @@ class DraftListTablePackPreviewContainerViewController(RWidget,
         return index
     
     @property
-    def dlp_pack_identifier(self) -> Optional[str]:
+    def dlp_pack_identifier(self) -> str | None:
         return self._resource.window_configuration.draft_pack_identifier
     
     @property

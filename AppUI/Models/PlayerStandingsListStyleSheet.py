@@ -1,6 +1,7 @@
 from typing import Optional, Dict, Any
+from AppCore.Models.Codable import Codable
 
-class PlayerStandingsListStyleSheet:
+class PlayerStandingsListStyleSheet(Codable):
     def __init__(self,
                  container_padding_left: int, 
                  container_padding_top: int, 

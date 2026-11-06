@@ -1,4 +1,3 @@
-from typing import List, Optional
 
 from PySide6.QtCore import QSize
 from PySide6.QtWidgets import QSizePolicy
@@ -44,7 +43,7 @@ class CustomDirectorySearchTableViewController(RWidget,
             self)
 
         self._configuration_manager = app_dependencies_provider.configuration_manager
-        self.delegate: Optional[CustomDirectorySearchTableViewControllerDelegate] = None
+        self.delegate: CustomDirectorySearchTableViewControllerDelegate | None = None
 
         layout = VerticalBoxLayout().set_layout_to_widget(self)
 
@@ -89,7 +88,7 @@ class CustomDirectorySearchTableViewController(RWidget,
     def ds_completed_search_with_result(self,
                                         ds: CustomDirectorySearchDataSource,
                                         search_configuration: SearchConfiguration,
-                                        error: Optional[Exception]):
+                                        error: Exception | None):
         try:
             status = "🟢 OK"
             if error is not None:
@@ -115,7 +114,7 @@ class CustomDirectorySearchTableViewController(RWidget,
         self._search()
 
     @property
-    def stc_list_items(self) -> List[str]:
+    def stc_list_items(self) -> list[str]:
         return self._card_search_data_source.resource_display_names
 
     @property

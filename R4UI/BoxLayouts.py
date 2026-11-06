@@ -1,9 +1,15 @@
 from typing import List, Optional, Sequence
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QWidget, QLayout
-from PySide6.QtWidgets import (QBoxLayout, QGridLayout, QHBoxLayout, QSpacerItem,
-                             QVBoxLayout)
+from PySide6.QtWidgets import (
+    QBoxLayout,
+    QGridLayout,
+    QHBoxLayout,
+    QLayout,
+    QSpacerItem,
+    QVBoxLayout,
+    QWidget,
+)
 
 from .RWidget import RWidget
 
@@ -122,12 +128,23 @@ class HorizontalBoxLayout(BoxLayout):
     def __init__(self, widgets: Sequence[QWidget] = [], weights: List[Optional[int]] = []):
         super().__init__(QHBoxLayout(), widgets, weights)
         pass
-    
-            
+
+
+
 class VerticalBoxLayout(BoxLayout):
     def __init__(self, widgets: Sequence[QWidget] = [], weights: List[Optional[int]] = []):
         super().__init__(QVBoxLayout(), widgets, weights)
         pass
+
+class HorizontalLayoutWidget(RWidget):
+    def __init__(self, widgets: Sequence[QWidget] = [], weights: list[int | None] = []):
+        super().__init__()
+        HorizontalBoxLayout(widgets=widgets, weights=weights).set_layout_to_widget(self)
+        
+class VerticalLayoutWidget(RWidget):
+    def __init__(self, widgets: Sequence[QWidget] = [], weights: list[int | None] = []):
+        super().__init__()
+        VerticalBoxLayout(widgets=widgets, weights=weights).set_layout_to_widget(self)
 
 class GridLayout(RWidget):
     def __init__(self, widgets: List[tuple[RWidget, tuple[int, int]]] = []):

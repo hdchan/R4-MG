@@ -27,7 +27,7 @@ class WebSocketConfigurationV2ViewController(RWidget, TransmissionReceiverProtoc
 
     def _setup_view(self):
         self._config_view_container = HorizontalBoxLayout().set_layout_to_widget(self)
-        self._line_edit_ip_address: Optional[LineEditText] = None
+        self._line_edit_ip_address: LineEditText | None = None
         self._sync_ui()
 
     def _sync_ui(self):

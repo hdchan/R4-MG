@@ -1,12 +1,13 @@
 
 import json
 from collections import deque
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from AppCore.DataSource.DataSourceCardSearch import (
     DataSourceCardSearch,
     DataSourceCardSearchDelegate,
 )
+from AppCore.DataSource.DraftList import DataSourceDraftListProtocol
 from AppCore.Models import SearchConfiguration
 
 from ...Models import (
@@ -17,7 +18,7 @@ from ...Models import (
 )
 from ...SWUAppDependenciesProviding import SWUAppDependenciesProviding
 from ..ExportImportFormattable import ExportFormattable, Importable
-from AppCore.DataSource.DraftList import DataSourceDraftListProtocol
+
 
 class SWUDBHandler(ExportFormattable, Importable, DataSourceCardSearchDelegate):
     def __init__(self, 
@@ -28,8 +29,8 @@ class SWUDBHandler(ExportFormattable, Importable, DataSourceCardSearchDelegate):
         self._router = swu_app_dependencies_provider.router
 
         self._search_queue: deque[SWUCardSearchConfiguration] = deque([])
-        self._result: List[SWUTradingCardBackedLocalCardResource] = []
-        self._not_found: List[SearchConfiguration] = []
+        self._result: list[SWUTradingCardBackedLocalCardResource] = []
+        self._not_found: list[SearchConfiguration] = []
 
     @property
     def _data_source_draft_list(self) -> DataSourceDraftListProtocol:
@@ -47,7 +48,7 @@ class SWUDBHandler(ExportFormattable, Importable, DataSourceCardSearchDelegate):
     # MARK: Importer
     def import_text(self, text: str) -> None:
         try:
-            def _obj_to_config(card: Dict[str, Any], is_sideboard: bool = False) -> SWUCardSearchConfiguration:
+            def _obj_to_config(card: dict[str, Any], is_sideboard: bool = False) -> SWUCardSearchConfiguration:
                 leader_contents = card.get('id').split('_')
                 quantity = card.get('count')
                 config = SWUCardSearchConfiguration()
@@ -57,7 +58,7 @@ class SWUDBHandler(ExportFormattable, Importable, DataSourceCardSearchDelegate):
                 config.metadata['quantity'] = quantity
                 return config
 
-            dic: Dict[str, Any] = json.loads(text)
+            dic: dict[str, Any] = json.loads(text)
             
             self._search_queue.appendleft(_obj_to_config(dic.get('leader')))
             self._search_queue.appendleft(_obj_to_config(dic.get('base')))
@@ -88,7 +89,7 @@ class SWUDBHandler(ExportFormattable, Importable, DataSourceCardSearchDelegate):
     def ds_completed_search_with_result(self, 
                                         ds: DataSourceCardSearch,
                                         search_configuration: SearchConfiguration,
-                                        error: Optional[Exception], 
+                                        error: Exception | None, 
                                         is_initial_load: bool) -> None:
         local_resources = list(filter(None, list(map(lambda x: SWUTradingCardModelMapper.from_card_resource(x), ds.local_card_resources))))
         swu_search_configuration = SWUCardSearchConfiguration.from_search_configuration(search_configuration)
@@ -116,8 +117,8 @@ class SWUDBHandler(ExportFormattable, Importable, DataSourceCardSearchDelegate):
         selected_leader, selected_base = parsed_deck_list.first_leader_and_first_base
         main_deck = parsed_deck_list.main_deck
         sideboard = parsed_deck_list.sideboard
-        def aggregate(card_list: List[SWUTradingCardBackedLocalCardResource]) -> List[Dict[str, Any]]:
-            deck_counter: Dict[str, int] = {}
+        def aggregate(card_list: list[SWUTradingCardBackedLocalCardResource]) -> list[dict[str, Any]]:
+            deck_counter: dict[str, int] = {}
             for m in card_list:
                 hash = f'{m.guaranteed_trading_card.set}_{m.guaranteed_trading_card.number}'
                 if hash not in deck_counter:
@@ -125,7 +126,7 @@ class SWUDBHandler(ExportFormattable, Importable, DataSourceCardSearchDelegate):
                     
                 deck_counter[hash] += 1
             
-            deck_result: List[Dict[str, Any]] = []
+            deck_result: list[dict[str, Any]] = []
             for m in deck_counter.keys():
                 deck_result.append({
                     "id": m,
@@ -133,7 +134,7 @@ class SWUDBHandler(ExportFormattable, Importable, DataSourceCardSearchDelegate):
                 })
             return deck_result
             
-        result: Dict[str, Any] = {
+        result: dict[str, Any] = {
             "leader": {
                 "id": f'{selected_leader.guaranteed_trading_card.set}_{selected_leader.guaranteed_trading_card.number}',
                 "count": 1

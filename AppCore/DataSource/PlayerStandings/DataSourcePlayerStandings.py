@@ -1,14 +1,16 @@
 
-from typing import List, Optional
-
 from PySide6.QtCore import QTimer
 
 from AppCore.Config import ConfigurationManager
 from AppCore.Models import PlayerStanding
 from AppCore.Observation import ObservationTower
+from Libraries.Utilities.GeneralWorker import AsyncWorker
 
 from .DataSourcePlayerStandingsProtocol import (
-    DataSourcePlayerStandingsClientProtocol, DataSourcePlayerStandingsProtocol)
+    DataSourcePlayerStandingsClientProtocol,
+    DataSourcePlayerStandingsClientProviding,
+    DataSourcePlayerStandingsProtocol,
+)
 from .Events import PlayerStandingsDidUpdate
 
 
@@ -16,31 +18,41 @@ class DataSourcePlayerStandings(DataSourcePlayerStandingsProtocol):
 
     def __init__(self,
                  configuration_manager: ConfigurationManager,
-                 observation_tower: ObservationTower, 
-                 data_source_client: DataSourcePlayerStandingsClientProtocol):
+                 observation_tower: ObservationTower,
+                 data_source_client_provider: DataSourcePlayerStandingsClientProviding):
         self._configuration_manager = configuration_manager
         self._observation_tower = observation_tower
-        self._data_source_client = data_source_client
-        self._standings: List[PlayerStanding] = []
+        self._data_source_client_provider = data_source_client_provider
+        self._async_worker = AsyncWorker()
+
+        self._standings: list[PlayerStanding] = []
 
         self._retrieve_standings()
 
         self.timer = QTimer()
         self.timer.timeout.connect(self._retrieve_standings)
-        self.timer.start(5000)
+        
+        duration = 1000 * 60 * 5
+        assert(duration == 300_000)
+        self.timer.start(duration) # 5 mins
+
+    def reload(self):
+        self.timer.start() # restart timer
+        self._retrieve_standings()
 
     @property
-    def standings(self) -> List[PlayerStanding]:
-        count = self._configuration_manager.configuration.configuration_for_key('player_standings_count')
-        if count is None:
-            return self._standings[:8]
-        return self._standings[:count]
+    def _data_source_client(self) -> DataSourcePlayerStandingsClientProtocol:
+        return self._data_source_client_provider.data_source_player_standing_client
 
-    # TODO: refactor
     @property
-    def _player_standings_folder_dir_path(self) -> Optional[str]:
-        return self._configuration_manager.configuration.configuration_for_key('player_standings_folder_dir_path')
+    def standings(self) -> list[PlayerStanding]:
+        return self._standings
 
     def _retrieve_standings(self):
-        self._standings = self._data_source_client.retrieve_standings(self._player_standings_folder_dir_path)
-        self._observation_tower.notify(PlayerStandingsDidUpdate())
+        def completed_with_result(result: list[PlayerStanding]):
+            self._match_list = result
+            self._observation_tower.notify(PlayerStandingsDidUpdate())
+
+        def _runnable_fn():
+            self._standings = self._data_source_client.retrieve_standings()
+        self._async_worker.run(_runnable_fn, completed_with_result)

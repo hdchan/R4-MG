@@ -1,16 +1,17 @@
-import io
+
 from copy import deepcopy
 from pathlib import Path
 
 import yaml  # type: ignore
 
 from AppCore.Config.Configuration import Configuration, MutableConfiguration
-from AppCore.Observation.Events import (ApplicationEvent,
-                                        ConfigurationUpdatedEvent)
-from AppCore.Observation.ObservationTower import (ObservationTower,
-                                                  TransmissionProtocol,
-                                                  TransmissionReceiverProtocol)
-from AppCore.Service.GeneralWorker import AsyncWorker
+from AppCore.Observation.Events import ApplicationEvent, ConfigurationUpdatedEvent
+from AppCore.Observation.ObservationTower import (
+    ObservationTower,
+    TransmissionProtocol,
+    TransmissionReceiverProtocol,
+)
+from Libraries.Utilities.GeneralWorker import AsyncWorker
 
 
 class ConfigurationManager(TransmissionReceiverProtocol):
@@ -22,8 +23,11 @@ class ConfigurationManager(TransmissionReceiverProtocol):
             Path(self._configuration.config_directory).parts[-1] == Configuration.APP_NAME)
         self._observation_tower = observation_tower
         self._async_worker = AsyncWorker()
-
         self._create_directory_if_needed()
+        self._load_configuration()
+        self._observation_tower.subscribe_multi(self, [ApplicationEvent])
+
+    def _load_configuration(self):
         my_file = Path(self._settings_file_path)
         if not my_file.is_file():
             with open(self._settings_file_path, 'w+') as stream:
@@ -32,8 +36,6 @@ class ConfigurationManager(TransmissionReceiverProtocol):
             data_loaded = yaml.safe_load(stream)
             if data_loaded is not None:
                 self._configuration = MutableConfiguration(data_loaded)
-
-        self._observation_tower.subscribe_multi(self, [ApplicationEvent])
 
     @property
     def configuration(self) -> Configuration:
@@ -65,12 +67,11 @@ class ConfigurationManager(TransmissionReceiverProtocol):
     def _write_configuration_changes(self):
         self._create_directory_if_needed()
         data = self._configuration.to_data()
-        with io.open(self._settings_file_path, 'w', encoding='utf8') as outfile:
+        with open(self._settings_file_path, 'w', encoding='utf8') as outfile:
             yaml.dump(data, outfile, default_flow_style=False,
                       allow_unicode=True)
 
     def handle_observation_tower_event(self, event: TransmissionProtocol) -> None:
-        if type(event) is ApplicationEvent:
-            if event.event_type == ApplicationEvent.EventType.APP_WILL_TERMINATE:
+        if type(event) is ApplicationEvent and event.event_type == ApplicationEvent.EventType.APP_WILL_TERMINATE:
                 # self.save(notify=False)
                 pass

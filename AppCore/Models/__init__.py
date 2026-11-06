@@ -6,7 +6,7 @@ from .PaginationConfiguration import PaginationConfiguration
 from .SearchConfiguration import SearchConfiguration
 from .TradingCard import TradingCard
 from .DraftPack import DraftPack
-from .Codeable import Encodable
+from .Codable import Encodable
 from .LocalResourceDraftListWindow import DraftListWindowConfiguration, LocalResourceDraftListWindow
 from .DataSourceSelectedLocalCardResource import DataSourceSelectedLocalCardResourceProtocol, LocalResourceDataSourceProviding
 from .ModelTransformer import ModelTransformer

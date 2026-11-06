@@ -1,6 +1,9 @@
-from typing import Any, Dict, Optional, List
+from typing import Any
 
-class DraftListCellStyleSheet():
+from AppCore.Models.Codable import Codable
+
+
+class DraftListCellStyleSheet(Codable):
     def __init__(self, 
                  cell_font_color: str, 
                  cell_background_color: str):
@@ -11,22 +14,22 @@ class DraftListCellStyleSheet():
         CELL_FONT_COLOR = 'cell_font_color'
         CELL_BACKGROUND_COLOR = 'cell_background_color'
         
-    def to_data(self) -> Dict[str, Any]:
+    def to_data(self) -> dict[str, Any]:
         return {
             self.Keys.CELL_FONT_COLOR: self.cell_font_color,
             self.Keys.CELL_BACKGROUND_COLOR: self.cell_background_color
         }
     
     @classmethod
-    def from_json(cls, json: Dict[str, Any]):
-        default_style = DraftListCellStyleSheet.default_style()
+    def from_json(cls, json: dict[str, Any]):
+        default_style = DraftListCellStyleSheet.default()
         return cls(
             cell_font_color=json.get(cls.Keys.CELL_FONT_COLOR, default_style.cell_font_color),
             cell_background_color=json.get(cls.Keys.CELL_BACKGROUND_COLOR, default_style.cell_background_color)
         )
         
     @classmethod
-    def default_style(cls):
+    def default(cls):
         return cls(
             cell_font_color='white',
             cell_background_color='grey'
@@ -50,7 +53,7 @@ class DraftListStyleSheet():
                  cell_font_size: int, 
                  cell_aspect_image_size: int,
                  interval_cell_styles: list[DraftListCellStyleSheet],
-                 cell_font_path: Optional[str],
+                 cell_font_path: str | None,
                  cell_header_padding_left: int,
                  cell_header_padding_top: int,
                  cell_header_padding_right: int,
@@ -58,7 +61,7 @@ class DraftListStyleSheet():
                  cell_header_background_color: str,
                  cell_header_font_color: str,
                  cell_header_font_size: int,
-                 cell_header_font_path: Optional[str], 
+                 cell_header_font_path: str | None, 
                  cell_header_spacing: int):
         self.container_padding_left = container_padding_left
         self.container_padding_top = container_padding_top
@@ -115,8 +118,8 @@ class DraftListStyleSheet():
         CELL_HEADER_FONT_PATH = 'cell_header_font_path'
         CELL_HEADER_SPACING = 'cell_header_spacing'
         
-    def to_data(self) -> Dict[str, Any]:
-        data: Dict[str, Any] = {
+    def to_data(self) -> dict[str, Any]:
+        data: dict[str, Any] = {
             self.Keys.CONTAINER_PADDING_LEFT: self.container_padding_left,
             self.Keys.CONTAINER_PADDING_TOP: self.container_padding_top,
             self.Keys.CONTAINER_PADDING_RIGHT: self.container_padding_right,
@@ -147,10 +150,10 @@ class DraftListStyleSheet():
         return data
         
     @classmethod
-    def from_json(cls, json: Dict[str, Any]):
+    def from_json(cls, json: dict[str, Any]):
         default = DraftListStyleSheet.default_style()
         
-        interval_cell_styles: List[DraftListCellStyleSheet] = []
+        interval_cell_styles: list[DraftListCellStyleSheet] = []
         retrieved_interval_cell_styles = json.get(cls.Keys.INTERVAL_CELL_STYLES, [])
         for c in retrieved_interval_cell_styles:
             interval_cell_styles.append(DraftListCellStyleSheet.from_json(c))
@@ -257,17 +260,17 @@ class DraftListStyleSheet():
     def set_cell_font_size(self, value: int) -> None:
         self.cell_font_size = value
     
-    def set_cell_font_path(self, value: Optional[str]) -> None:
+    def set_cell_font_path(self, value: str | None) -> None:
         self.cell_font_path = value
     
     def set_cell_aspect_image_size(self, value: int) -> None:
         self.cell_aspect_image_size = value
     
-    def get_modulo_interval_cell_style(self, index: int) -> Optional[DraftListCellStyleSheet]:
+    def get_modulo_interval_cell_style(self, index: int) -> DraftListCellStyleSheet | None:
         the_index = index % (len(self.interval_cell_styles) + 1)
         return self.get_interval_cell_style(the_index)
     
-    def get_interval_cell_style(self, index: int) -> Optional[DraftListCellStyleSheet]:
+    def get_interval_cell_style(self, index: int) -> DraftListCellStyleSheet | None:
         if index >= 0 and index < self.cell_interval_count:
             if index == 0:
                 return DraftListCellStyleSheet(self.cell_font_color, self.cell_background_color)
@@ -323,7 +326,7 @@ class DraftListStyleSheet():
     def set_cell_header_font_size(self, value: int) -> None:
         self.cell_header_font_size = value
 
-    def set_cell_header_font_path(self, value: Optional[str]) -> None:
+    def set_cell_header_font_path(self, value: str | None) -> None:
         self.cell_header_font_path = value
         
     def set_cell_header_spacing(self, value: int) -> None:

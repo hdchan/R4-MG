@@ -1,26 +1,26 @@
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import Any, TypeVar, get_origin, get_args
 
 from PySide6.QtCore import QStandardPaths
-
+from AppCore.Models.Codable import Encodable, Decodable
+T = TypeVar("T")
 """
 1. Add Key
 2. Add to default value
 3. Create getter
 4. Create setter
 """
+
 class Configuration():
     
     APP_NAME = 'R4-MG'
-    APP_VERSION = '0.30.0'
+    APP_VERSION = '0.31.0'
     SETTINGS_VERSION = '1.0'
     
     class Toggles:
         class Keys:
             DEVELOPER_MODE = 'developer_mode'
             DRAFT_LIST_IMAGE_PREVIEW = 'draft_list_image_preview'
-            USES_LEGACY_DECK_IMAGE_GENERATION = 'uses_legacy_deck_image_generation'
-            USES_SQLITE_FOR_MANAGE_SET_SEARCH = 'uses_sqlite_for_manage_set_search'
 
     class Settings:
         class Keys:
@@ -97,12 +97,10 @@ class Configuration():
     @classmethod
     def default(cls):
         obj = cls.__new__(cls)
-        underlying_json: Dict[str, Any] = {
+        underlying_json: dict[str, Any] = {
             Configuration.Keys.TOGGLES: {
                 Configuration.Toggles.Keys.DEVELOPER_MODE: False,
                 Configuration.Toggles.Keys.DRAFT_LIST_IMAGE_PREVIEW: False,
-                Configuration.Toggles.Keys.USES_LEGACY_DECK_IMAGE_GENERATION: False,
-                Configuration.Toggles.Keys.USES_SQLITE_FOR_MANAGE_SET_SEARCH: True,
             },
             Configuration.Keys.SETTINGS: {
                 Configuration.Settings.Keys.SEARCH_SOURCE: Configuration.Settings.SearchSource.DEFAULT.value,
@@ -140,20 +138,20 @@ class Configuration():
         obj.__default_config_json = underlying_json
         return obj
     
-    def __init__(self, underlying_json: Dict[str, Any]):
+    def __init__(self, underlying_json: dict[str, Any]):
         self._app_name = self.APP_NAME
         self._app_ui_version = self.APP_VERSION
         self._settings_version = self.SETTINGS_VERSION
         self._underlying_json = underlying_json
 
         default_config = Configuration.default()
-        self.__default_config_json: Dict[str, Any] = default_config._underlying_json
+        self.__default_config_json: dict[str, Any] = default_config._underlying_json
 
         assert(default_config.is_developer_mode is False)
         assert(self._underlying_json is not None)
         assert(self.__default_config_json is not None)
      
-    def to_data(self) -> Dict[str, Any]:
+    def to_data(self) -> dict[str, Any]:
         return self._underlying_json
 
     @property
@@ -172,19 +170,22 @@ class Configuration():
         return self._app_ui_version
     
     @property
-    def _settings(self) -> Dict[str, Any]:
+    def _settings(self) -> dict[str, Any]:
         return self._get_with_default(self.Keys.SETTINGS)
 
     @property
-    def _toggles(self) -> Dict[str, Any]:
+    def _toggles(self) -> dict[str, Any]:
         return self._get_with_default(self.Keys.TOGGLES)
     
     # MARK: - Generic config
-    def configuration_for_key(self, key: str) -> Optional[Any]:
+    def configuration_for_key(self, key: str) -> Any | None:
         return self._get_with_default_settings(key)
-    
-    
-        
+
+    def configuration_decoded_for_key(self, key: str, cls: Decodable[T]) -> Decodable[T] | None:
+        data = self.configuration_for_key(key=key)
+        if data:
+            return cls.from_json(data)
+        return cls.default()
 
     # MARK: - User settings
     @property
@@ -209,8 +210,8 @@ class Configuration():
             return self.Settings.SearchSource.DEFAULT
     
     @property 
-    def custom_directory_search_path(self) -> Optional[str]:
-        value: Optional[str] = self._get_with_default_settings(self.Settings.Keys.CUSTOM_DIRECTORY_SEARCH_PATH)
+    def custom_directory_search_path(self) -> str | None:
+        value: str | None = self._get_with_default_settings(self.Settings.Keys.CUSTOM_DIRECTORY_SEARCH_PATH)
         if value is not None and not value.isspace():
             return f'{self._get_with_default_settings(self.Settings.Keys.CUSTOM_DIRECTORY_SEARCH_PATH)}'
         return None
@@ -252,21 +253,13 @@ class Configuration():
         return self._get_with_default_settings(self.Settings.Keys.DRAFT_LIST_ADD_CARD_MODE)
     
     @property
-    def draft_list_add_card_deployment_destination(self) -> Optional[str]:
+    def draft_list_add_card_deployment_destination(self) -> str | None:
         return self._get_with_default_settings(self.Settings.Keys.DRAFT_LIST_ADD_CARD_DEPLOYMENT_DESTINATION)
 
     # MARK: - Toggles
     @property
     def is_draft_list_image_preview_enabled(self) -> bool:
         return self._get_with_default_toggles(self.Toggles.Keys.DRAFT_LIST_IMAGE_PREVIEW)
-    
-    @property
-    def is_using_legacy_deck_image_generation(self) -> bool:
-        return self._get_with_default_toggles(self.Toggles.Keys.USES_LEGACY_DECK_IMAGE_GENERATION)
-
-    @property
-    def is_using_sqlite_search_for_managed_set_search(self) -> bool:
-        return self._get_with_default_toggles(self.Toggles.Keys.USES_SQLITE_FOR_MANAGE_SET_SEARCH)
 
     # MARK: - Developer settings
     @property
@@ -313,6 +306,10 @@ class Configuration():
     @property
     def app_crash_log_path(self) -> str:
         return f'{self.logs_dir_path}/app_crash.log'
+
+    @property
+    def cryptography_key_file_path(self) -> str:
+        return self._config_dir_path + '/secret.key'
     
     # MARK: - Picture
     @property
@@ -372,10 +369,10 @@ class Configuration():
     Convenience method to set default value based on path and return.
     Will recursively set default value if path does not exist.
     '''
-    def _get_with_default(self, key: str, path: List[str] = []) -> Any:
-        under: Dict[str, Any] = self._underlying_json
-        default: Dict[str, Any] = self.__default_config_json
-        traversed: List[str] = []
+    def _get_with_default(self, key: str, path: list[str] = []) -> Any:
+        under: dict[str, Any] = self._underlying_json
+        default: dict[str, Any] = self.__default_config_json
+        traversed: list[str] = []
         for p in path:
             if p not in under:
                 self._get_with_default(p, traversed)
@@ -397,7 +394,12 @@ class Configuration():
         return self._get_with_default(key, [self.Keys.TOGGLES])
     
 class MutableConfiguration(Configuration):
-    
+    def set_configuration_for_key(self, key: str, value: Any):
+        self._settings[key] = value
+
+    def set_encodable_configuration_for_key(self, key: str, value: Encodable):
+        self.set_configuration_for_key(key=key, value=value.to_data())
+
     # MARK - User settings
     def set_hide_image_preview(self, value: bool):
         self._settings[self.Settings.Keys.HIDE_IMAGE_PREVIEW] = value
@@ -411,7 +413,7 @@ class MutableConfiguration(Configuration):
     def set_search_source(self, source: Configuration.Settings.SearchSource):
         self._settings[self.Settings.Keys.SEARCH_SOURCE] = source.value
 
-    def set_custom_directory_search_path(self, value: Optional[str]):
+    def set_custom_directory_search_path(self, value: str | None):
         self._settings[self.Settings.Keys.CUSTOM_DIRECTORY_SEARCH_PATH] = value
 
     def set_show_resource_details(self, value: bool):
@@ -445,21 +447,12 @@ class MutableConfiguration(Configuration):
     def set_draft_list_add_card_mode(self, value: Configuration.Settings.DraftListAddCardMode):
         self._settings[self.Settings.Keys.DRAFT_LIST_ADD_CARD_MODE] = value.value
     
-    def set_draft_list_add_card_deployment_destination(self, value: Optional[str]):
+    def set_draft_list_add_card_deployment_destination(self, value: str | None):
         self._settings[self.Settings.Keys.DRAFT_LIST_ADD_CARD_DEPLOYMENT_DESTINATION] = value
-    
-    def set_configuration_for_key(self, key: str, value: Any):
-        self._settings[key] = value
     
     # MARK: - Toggles
     def set_is_draft_list_image_preview_enabled(self, value: bool):
         self._toggles[self.Toggles.Keys.DRAFT_LIST_IMAGE_PREVIEW] = value
-
-    def set_is_using_legacy_deck_list_image_generation(self, value: bool):
-        self._toggles[self.Toggles.Keys.USES_LEGACY_DECK_IMAGE_GENERATION] = value
-
-    def set_is_using_sqlite_search_for_managed_set_search(self, value: bool):
-        self._toggles[self.Toggles.Keys.USES_SQLITE_FOR_MANAGE_SET_SEARCH] = value
     
     # MARK: - Developer settings
     def set_is_mock_data(self, value: bool):

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.31.0
+### Feature
+- Remove legacy deck list image generator
+- Add MeleeGG API
+- Add match deployment and configuration functionality
+- Integrate Melee GG API into player standing functionality
+
+### Engineering
+- Creating interfaces for deck meta datasource
+- Create UI component for deployment destination selection
+- Created UI component for editable tab view
+- Add wrapper for splitter view
+- Add UI component for file selector
+- Add encryptor functionality
+- Making sql lite search toggle permanent
+
 ## 0.30.0
 ### Feature
 - Add additional hot key shortcuts for deployment

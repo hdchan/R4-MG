@@ -16,8 +16,8 @@ from AppCore.Observation import TransmissionProtocol, TransmissionReceiverProtoc
 from AppCore.Observation.Events import (
     LocalAssetResourceFetchEvent,
 )
-from AppCore.Service.Debouncer import Debouncer
 from AppUI.UIComponents.Base.LoadingSpinner import LoadingSpinner
+from Libraries.Utilities.Debouncer import Debouncer
 from R4UI import HorizontalBoxLayout, HorizontalSplitter, RWidget
 
 from ..DeckListImageGenerator.DeckListImageGeneratorProtocol import (
@@ -106,7 +106,8 @@ class DraftListImagePreviewViewController(RWidget,
 
     def _start_generate_image_timer(self):
         if self._configuration_manager.configuration.deck_list_image_generator_styles.is_auto_generate_preview:
-            self._save_debouncer.trigger_fn(self._generate_image)  # TODO: vary depending on preview or not
+            # TODO: vary depending on preview or not
+            self._save_debouncer.trigger_fn(self._generate_image)
 
     def _generate_image(self):
         if self._parsed_deck.has_cards is False:

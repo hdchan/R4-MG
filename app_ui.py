@@ -1,15 +1,19 @@
+import multiprocessing
+
+import sentry_sdk
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 
 from AppCore.Config import Configuration, ConfigurationManager
 from AppCore.Observation import ObservationTower
 from AppUI.AppDependenciesProvider import AppDependenciesProvider
-
 from AppUI.CrashReporter import CrashReporter
 from SWUApp.DomainModelTransformer import DomainModelTransformer
 from SWUApp.SWUAppDelegate import SWUAppDelegate
 from SWUApp.SWUAppDependenciesProvider import SWUAppDependenciesProvider
-import sentry_sdk
+from SWUApp.UIComponents.MeleeGGControlCenterViewController import (
+    MeleeGGControlCenterViewController,
+)
 
 
 class MainAssembly:
@@ -42,6 +46,7 @@ class MainAssembly:
         self._app_ui_dependencies_provider = AppDependenciesProvider(self._observation_tower,
                                                                      self._configuration_manager,
                                                                      self._swu_model_transformer,
+                                                                     self._swu_app_delegate,
                                                                      self._swu_app_delegate)
         CrashReporter(self._app_ui_dependencies_provider)
         self._app_ui_dependencies_provider.router.open_image_deployment_view()
@@ -49,6 +54,9 @@ class MainAssembly:
         if self._configuration_manager.configuration.is_draft_list_image_preview_enabled:
             self._app_ui_dependencies_provider.router.open_draft_list_image_preview_view()
         self._app_ui_dependencies_provider.router.open_player_standings_view()
+        # self._app_ui_dependencies_provider.router.open_deck_meta_view()
+        self._app_ui_dependencies_provider.router.open_matches_view()
+
 
         self.app.setWindowIcon(QIcon(self._swu_app_delegate.logo_path))
         self.app.exec()

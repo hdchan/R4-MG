@@ -1,6 +1,7 @@
 from typing import Dict, Any, Optional, Tuple
+from AppCore.Models.Codable import Codable
 
-class WindowDimensions:
+class WindowDimensions(Codable):
     WINDOW_WIDTH_PREFIX = 'window_width_'
     WINDOW_HEIGHT_PREFIX = 'window_height_'
     

@@ -107,6 +107,10 @@ class RComboBox(QComboBox):
     def replace_options(self, options: List[str]):
         self.clear()
         self.add_options(options)
+
+    # prevents scrolling
+    def wheelEvent(self, event):
+        event.ignore()
         
 class RObjectComboBox(QComboBox):
     def __init__(self, options: List[tuple[str, Optional[Any]]] = []):
@@ -351,6 +355,10 @@ class LineEditText(QLineEdit, SharedWidgetFunctions):
             return
         self.setText(value)
 
+    def configure_as_password(self) -> 'LineEditText':
+        self.setEchoMode(QLineEdit.EchoMode.Password)
+        return self
+
 class HorizontalLabeledInputRow(RWidget):
     def __init__(self, 
                  text: str,
@@ -423,6 +431,10 @@ class RTabWidget(RWidget):
         self._widgets: Sequence[QWidget] = []
         self.add_tabs(tabs)
     
+    @property
+    def tab_widget(self) -> QTabWidget:
+        return self._tab_widget
+
     def update_tab_visibility(self, callback: Callable[[int], bool]):
         for i, w in enumerate(self._widgets):
             result = callback(i)

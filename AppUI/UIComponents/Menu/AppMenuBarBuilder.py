@@ -48,9 +48,58 @@ class AppMenuBarBuilder:
                 RActionMenuItem("Clear cache", confirm_clear_cache),
             ])
 
-    def build_draft_list_menu_bar(self, window: QMainWindow) -> RMenuBarBuilder:
+    def build_match_resource_deployment_menu_bar(self, window: QMainWindow) -> RMenuBarBuilder:
+        def match_resource_deployment_actions_menu():
+            return self.build_shared_actions_menu() \
+                .add_separator() \
+
         return RMenuBarBuilder([
-            self.draft_list_actions_menu(),
+            match_resource_deployment_actions_menu(),
+            self.image_preview_view_toggle_menu(),
+        ]) \
+            .set_to_window(window) \
+            .add_menus(self.shared_menu_bar_items(initial_settings_tab_index=5))
+
+    def build_draft_list_menu_bar(self, window: QMainWindow) -> RMenuBarBuilder:
+        def draft_list_actions_menu():
+            def _export_draft_list():
+                try:
+                    self._external_app_dependencies_provider.export_draft_list()
+                except Exception as error:
+                    self._router.show_error(error)
+
+            def _import_draft_list():
+                try:
+                    self._external_app_dependencies_provider.import_draft_list()
+                except Exception as error:
+                    self._router.show_error(error)
+
+            def _prompt_keeep_packs_clear_list():
+                if self._router.prompt_accept("Clear list BUT keep packs",
+                                            "This will keep packs, but clear their individual lists. Do you want to proceed?"):
+                    self._data_source_draft_list.keep_packs_clear_lists()
+
+            def _prompt_clear_list():
+                if self._router.prompt_accept("Clear ENTIRE list",
+                                            "This removes ALL packs. Do you want to proceed?"):
+                    self._data_source_draft_list.clear_entire_draft_list()
+
+            return self.build_shared_actions_menu() \
+                .add_separator() \
+                .add_actions([
+                    RActionMenuItem("Export draft list",
+                                    _export_draft_list),
+                    RActionMenuItem("Import",
+                                    _import_draft_list),
+                ]) \
+                .add_actions([
+                    RActionMenuItem("Clear list BUT keep packs",
+                                    _prompt_keeep_packs_clear_list),
+                    RActionMenuItem("Clear ENTIRE list",
+                                    _prompt_clear_list),
+                ])
+        return RMenuBarBuilder([
+            draft_list_actions_menu(),
             self.image_preview_view_toggle_menu(),
         ]) \
             .set_to_window(window) \
@@ -228,45 +277,6 @@ class AppMenuBarBuilder:
                 ),
             ]) \
 
-
-    def draft_list_actions_menu(self):
-        def _export_draft_list():
-            try:
-                self._external_app_dependencies_provider.export_draft_list()
-            except Exception as error:
-                self._router.show_error(error)
-
-        def _import_draft_list():
-            try:
-                self._external_app_dependencies_provider.import_draft_list()
-            except Exception as error:
-                self._router.show_error(error)
-
-        def _prompt_keeep_packs_clear_list():
-            if self._router.prompt_accept("Clear list BUT keep packs",
-                                          "This will keep packs, but clear their individual lists. Do you want to proceed?"):
-                self._data_source_draft_list.keep_packs_clear_lists()
-
-        def _prompt_clear_list():
-            if self._router.prompt_accept("Clear ENTIRE list",
-                                          "This removes ALL packs. Do you want to proceed?"):
-                self._data_source_draft_list.clear_entire_draft_list()
-
-        return self.build_shared_actions_menu() \
-            .add_separator() \
-            .add_actions([
-                RActionMenuItem("Export draft list",
-                                _export_draft_list),
-                RActionMenuItem("Import",
-                                _import_draft_list),
-            ]) \
-            .add_actions([
-                RActionMenuItem("Clear list BUT keep packs",
-                                _prompt_keeep_packs_clear_list),
-                RActionMenuItem("Clear ENTIRE list",
-                                _prompt_clear_list),
-            ])
-
     def toggles_menu(self) -> RMenuListBuilder:
         return RMenuListBuilder("Toggles", [
             AppUIConfigurationCheckableRActionMenuItem(
@@ -292,7 +302,11 @@ class AppMenuBarBuilder:
                                 self._router.open_draft_list_image_preview_view),
                 RActionMenuItem("Image deployer",
                                 self._router.open_image_deployment_view),
+                RActionMenuItem("Match deployer",
+                                self._router.open_matches_view),
             ]) \
+            .add_separator() \
+            .add_actions(self._external_app_dependencies_provider.hook_additional_windows_menu()) \
             .add_separator() \
             .add_actions([
                 RActionMenuItem("Cache directory",
