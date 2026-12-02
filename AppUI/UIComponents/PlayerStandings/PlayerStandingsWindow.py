@@ -1,6 +1,5 @@
 from AppUI.AppDependenciesInternalProviding import AppDependenciesInternalProviding
 from AppUI.UIComponents.Base import AppWindow
-
 from AppUI.UIComponents.Menu.AppMenuBarBuilder import AppMenuBarBuilder
 
 from .PlayerStandingsViewController import PlayerStandingsViewController

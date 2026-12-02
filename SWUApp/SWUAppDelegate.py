@@ -33,6 +33,7 @@ from .Config.SWUAppConfiguration import SWUAppConfigurationManager
 from .DataSourcePlayerStandingsClient import DataSourcePlayerStandingsClient
 from .ExporterImporter.DraftListExporter import DraftListExporter
 from .ExporterImporter.ImporterFlow import ImporterFlow
+from .MeleeGG.MeleeGGClient import MeleeGGClient
 from .Models.SWUTradingCard import SWUTradingCard
 from .Models.SWUTradingCardModelMapper import SWUTradingCardModelMapper
 from .swu_db_com import SWUDBLocalSetRetrieverClient
@@ -45,7 +46,7 @@ from .UIComponents.DraftListImagePreviewViewController import (
 from .UIComponents.DraftListItemCell import DraftListItemCell
 from .UIComponents.DraftListItemHeader import DraftListItemHeader
 from .UIComponents.SearchQueryBarViewController import SearchQueryBarViewController
-from .MeleeGG.MeleeGGClient import MeleeGGClient
+
 
 class SWUAppDelegate(ExternalAppDependenciesProviding, ExternalCoreDependenciesProviding):
 
@@ -59,7 +60,7 @@ class SWUAppDelegate(ExternalAppDependenciesProviding, ExternalCoreDependenciesP
         self._data_source_card_search_client_provider: DataSourceCardSearchClientProviding | None = None
         self._player_standings_data_source_client = DataSourcePlayerStandingsClient(
             swu_app_dependencies_provider)
-        self._data_source_deck_meta_client = MeleeGGClient()
+        self._data_source_deck_meta_client = MeleeGGClient(swu_app_dependencies_provider)
 
     @property
     def _swu_app_configuration_manager(self) -> SWUAppConfigurationManager:

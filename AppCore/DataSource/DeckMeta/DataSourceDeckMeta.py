@@ -1,5 +1,5 @@
-from typing import Any
 
+from AppCore.Models import LocalCardResource
 from Libraries.Utilities.GeneralWorker import AsyncWorker
 
 from .DataSourceDeckMetaClientProtocol import DataSourceDeckMetaClientProtocol
@@ -10,7 +10,7 @@ class DataSourceDeckMetaDelegate:
     def dsdm_did_retrieve_deck_list_identifiers_ranked(self, ds: 'DataSourceDeckMeta', list: list[str]):
         pass
 
-    def dsdm_did_retrieve_deck_details(self, ds: 'DataSourceDeckMeta', identifier: str, details: dict[str, Any]):
+    def dsdm_did_retrieve_deck_details(self, ds: 'DataSourceDeckMeta', identifier: str, details: list[LocalCardResource]):
         pass
 
 
@@ -32,7 +32,7 @@ class DataSourceDeckMeta(DataSourceDeckMetaProtocol):
         self._async_worker.run(_runnable_fn, completed_with_result)
 
     def retrieve_deck_details(self, identifier: str):
-        def completed_with_result(result: list[str]):
+        def completed_with_result(result: list[LocalCardResource]):
             if self.delegate is not None:
                 self.delegate.dsdm_did_retrieve_deck_list_identifiers_ranked(
                     self, result)

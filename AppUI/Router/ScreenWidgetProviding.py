@@ -35,3 +35,6 @@ class ScreenWidgetProviding:
 
     def player_standings_window(self) -> RWidget:
         raise NotImplementedError
+
+    def deck_meta_window(self) -> RWidget:
+        raise NotImplementedError

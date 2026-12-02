@@ -1,18 +1,20 @@
 import csv
-from pathlib import Path
-from typing import List, Optional
 import os
+from pathlib import Path
 
-from AppCore.DataSource.PlayerStandings.DataSourcePlayerStandingsProtocol import \
-    DataSourcePlayerStandingsClientProtocol
+from AppCore.DataSource.PlayerStandings.DataSourcePlayerStandingsProtocol import (
+    DataSourcePlayerStandingsClientProtocol,
+)
 from AppCore.Models import PlayerStanding
+
+from .SWUAppDependenciesProviding import SWUAppDependenciesProviding
 
 
 class DataSourcePlayerStandingsClient(DataSourcePlayerStandingsClientProtocol):
-    def __init__(self, swu_app_dependencies_provider):
+    def __init__(self, swu_app_dependencies_provider: SWUAppDependenciesProviding):
         self._swu_app_dependencies_provider = swu_app_dependencies_provider
 
-    def retrieve_standings(self, folder_dir_path: Optional[str]) -> List[PlayerStanding]:
+    def retrieve_standings(self, folder_dir_path: str | None) -> list[PlayerStanding]:
         if folder_dir_path is None:
             return []
 
@@ -29,7 +31,7 @@ class DataSourcePlayerStandingsClient(DataSourcePlayerStandingsClientProtocol):
         if file_path.is_file():
             with open(file_path, newline='', encoding='utf-8') as file:
                 reader = csv.DictReader(file)
-                temp_array: List[PlayerStanding] = []
+                temp_array: list[PlayerStanding] = []
                 for i, row in enumerate(reader):
                     # print(row)  # Each row is a list o
                     temp_array.append(PlayerStanding(

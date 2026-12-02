@@ -72,6 +72,10 @@ class Router:
     def open_player_standings_view(self):
         view = self._component_provider.player_standings_window()
         self._open_view("player_standings_window", view)
+
+    def open_deck_meta_view(self):
+        view = self._component_provider.deck_meta_window()
+        self._open_view("deck_meta_window", view)
     
     def _open_view(self, object_name: str, view: QWidget):
         def remove_ref():

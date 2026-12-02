@@ -1,16 +1,16 @@
 
+import io
 from pathlib import Path
-from typing import Any, Dict, Optional, Tuple
+from typing import Any
 
 from PIL import Image
 
 from .LocalAssetResource import LocalAssetResource
 from .TradingCard import TradingCard
-import io
 
 Width = int
 Height = int
-Size = Tuple[Width, Height]
+Size = tuple[Width, Height]
 
 PNG_EXTENSION = 'png'
 
@@ -22,10 +22,10 @@ class LocalCardResource(LocalAssetResource):
                  display_name: str,
                  display_name_short: str,
                  display_name_detailed: str,
-                 remote_image_url: Optional[str] = None, 
+                 remote_image_url: str | None = None, 
                  can_generate_placeholder: bool = False, 
-                 trading_card: Optional[TradingCard] = None, 
-                 metadata: Optional[Dict[str, Any]] = None):
+                 trading_card: TradingCard | None = None, 
+                 metadata: dict[str, Any] | None = None):
         super().__init__(asset_dir=image_dir, 
                          file_name=file_name, 
                          file_extension=PNG_EXTENSION, 
@@ -78,7 +78,7 @@ class LocalCardResource(LocalAssetResource):
         }
     
     @classmethod
-    def from_json(cls, json: Dict[str, Any]):
+    def from_json(cls, json: dict[str, Any]):
         obj = cls.__new__(cls)
         obj.asset_dir = json[LocalCardResource.Keys.IMAGE_DIR]
         obj.image_preview_dir = json[LocalCardResource.Keys.IMAGE_PREVIEW_DIR]
@@ -105,7 +105,7 @@ class LocalCardResource(LocalAssetResource):
         return self.asset_dir
     
     @property
-    def remote_image_url(self) -> Optional[str]:
+    def remote_image_url(self) -> str | None:
         return self.remote_url
 
     @property
@@ -137,6 +137,6 @@ class LocalCardResource(LocalAssetResource):
         return self.asset_temp_path
 
     @property
-    def size(self) -> Tuple[int, int]:
+    def size(self) -> tuple[int, int]:
         with Image.open(self.image_path) as img:
             return img.size

@@ -4,14 +4,26 @@ from AppCore.DataSource.DeckMeta.DataSourceDeckMetaClientProtocol import (
     DataSourceDeckMetaClientProtocol,
 )
 from Libraries.MeleeGGAPI.MeleeGGAPI import MeleeGGAPI
+from SWUApp.SWUAppDependenciesProviding import SWUAppDependenciesProviding
 
 
 class MeleeGGClient(DataSourceDeckMetaClientProtocol):
-    def __init__(self):
+    def __init__(self, swu_app_dependencies_provider: SWUAppDependenciesProviding):
+        self._swu_app_dependencies_provider = swu_app_dependencies_provider
         self._api = MeleeGGAPI()
 
+    @property
+    def _configuration_manager(self):
+        return self._swu_app_dependencies_provider.configuration_manager
+
+    @property
+    def _credentialed_api(self) -> MeleeGGAPI:
+        # self._configuration_manager.configuration.
+        return self._api
+
     def deck_list_identifiers_ranked(self) -> list[str]:
-        return []
+        result = self._credentialed_api.get_decklist_list(1)
+        return ['hi']
 
     def deck_details(self, identifier: str) -> dict[str, Any]:
         return {}
