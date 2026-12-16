@@ -10,6 +10,8 @@ from AppCore.DataSource.PlayerStandings.DataSourcePlayerStandingsProtocol import
     DataSourcePlayerStandingsClientProtocol,
 )
 
+from AppCore.DataSource.Matches import DataSourceMatchesClientProtocol
+
 
 class ExternalCoreDependenciesProviding:
 
@@ -28,4 +30,8 @@ class ExternalCoreDependenciesProviding:
 
     @property
     def data_source_deck_meta_client(self) -> DataSourceDeckMetaClientProtocol:
+        raise Exception
+
+    @property
+    def data_source_matches_client(self) -> DataSourceMatchesClientProtocol:
         raise Exception

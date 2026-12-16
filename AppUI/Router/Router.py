@@ -76,6 +76,10 @@ class Router:
     def open_deck_meta_view(self):
         view = self._component_provider.deck_meta_window()
         self._open_view("deck_meta_window", view)
+
+    def open_matches_view(self):
+        view = self._component_provider.matches_window()
+        self._open_view("matches_window", view)
     
     def _open_view(self, object_name: str, view: QWidget):
         def remove_ref():

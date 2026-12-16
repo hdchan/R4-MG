@@ -16,6 +16,8 @@ from AppCore.DataSource.DeckMeta import (
     DataSourceDeckMetaProvider,
     DataSourceDeckMetaProviding,
 )
+
+from AppCore.DataSource.Matches import DataSourceMatchesProvider, DataSourceMatchesProviding
 from AppCore.DataSource.DraftList import (
     DataSourceDraftListProvider,
     DataSourceDraftListProviding,
@@ -117,6 +119,10 @@ class CoreDependenciesProvider(CoreDependenciesProviding, CoreDependenciesIntern
                                                                           self._observation_tower,
                                                                           self._external_core_dependencies_provider.data_source_deck_meta_client)
 
+        self._data_source_matches_provider = DataSourceMatchesProvider(self._configuration_manager,
+                                                                          self._observation_tower,
+                                                                          self._external_core_dependencies_provider.data_source_matches_client)
+
         atexit.register(self._cleanup)
 
     @property
@@ -190,6 +196,10 @@ class CoreDependenciesProvider(CoreDependenciesProviding, CoreDependenciesIntern
     @property
     def data_source_deck_meta_provider(self) -> DataSourceDeckMetaProviding:
         return self._data_source_deck_meta_provider
+
+    @property
+    def data_source_matches_provider(self) -> DataSourceMatchesProviding:
+        return self._data_source_matches_provider
 
     @property
     def search_client_provider(self) -> DataSourceCardSearchClientProviding:

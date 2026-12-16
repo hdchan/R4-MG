@@ -1,4 +1,3 @@
-from typing import Optional
 
 from .LocalCardResource import LocalCardResource
 
@@ -6,7 +5,7 @@ from .LocalCardResource import LocalCardResource
 class DeploymentCardResource:
     def __init__(self, production_resource: LocalCardResource):
         self.production_resource = production_resource
-        self.staged_resource: Optional[LocalCardResource] = None
+        self.staged_resource: LocalCardResource | None = None
 
     def stage(self, local_resource: LocalCardResource):
         self.staged_resource = local_resource

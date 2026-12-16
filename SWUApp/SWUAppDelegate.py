@@ -60,7 +60,10 @@ class SWUAppDelegate(ExternalAppDependenciesProviding, ExternalCoreDependenciesP
         self._data_source_card_search_client_provider: DataSourceCardSearchClientProviding | None = None
         self._player_standings_data_source_client = DataSourcePlayerStandingsClient(
             swu_app_dependencies_provider)
-        self._data_source_deck_meta_client = MeleeGGClient(swu_app_dependencies_provider)
+        
+        self._melee_gg_client = MeleeGGClient(swu_app_dependencies_provider)
+        self._data_source_deck_meta_client = self._melee_gg_client
+        self._data_source_matches_client = self._melee_gg_client
 
     @property
     def _swu_app_configuration_manager(self) -> SWUAppConfigurationManager:
@@ -201,3 +204,7 @@ class SWUAppDelegate(ExternalAppDependenciesProviding, ExternalCoreDependenciesP
     @property
     def data_source_deck_meta_client(self) -> DataSourceDeckMetaClientProtocol:
         return self._data_source_deck_meta_client
+
+    @property
+    def data_source_matches_client(self) -> DataSourceDeckMetaClientProtocol:
+        return self._data_source_matches_client

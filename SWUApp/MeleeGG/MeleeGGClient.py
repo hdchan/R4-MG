@@ -3,11 +3,12 @@ from typing import Any
 from AppCore.DataSource.DeckMeta.DataSourceDeckMetaClientProtocol import (
     DataSourceDeckMetaClientProtocol,
 )
+from AppCore.DataSource.Matches.DataSourceMatchesClientProtocol import DataSourceMatchesClientProtocol
 from Libraries.MeleeGGAPI.MeleeGGAPI import MeleeGGAPI
 from SWUApp.SWUAppDependenciesProviding import SWUAppDependenciesProviding
 
 
-class MeleeGGClient(DataSourceDeckMetaClientProtocol):
+class MeleeGGClient(DataSourceDeckMetaClientProtocol, DataSourceMatchesClientProtocol):
     def __init__(self, swu_app_dependencies_provider: SWUAppDependenciesProviding):
         self._swu_app_dependencies_provider = swu_app_dependencies_provider
         self._api = MeleeGGAPI()
@@ -27,3 +28,8 @@ class MeleeGGClient(DataSourceDeckMetaClientProtocol):
 
     def deck_details(self, identifier: str) -> dict[str, Any]:
         return {}
+
+    def matches_list_current(self, tournament_id: str) -> list[Any]:
+        result = self._credentialed_api.get_match_list_current(tournament_id)
+        content = result['Content']
+        return ['hi']

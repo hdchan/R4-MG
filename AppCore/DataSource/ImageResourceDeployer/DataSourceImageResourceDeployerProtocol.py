@@ -1,11 +1,11 @@
 
-from typing import List, Optional
 
 from AppCore.Models import DeploymentCardResource, LocalCardResource
 
+
 class DataSourceImageResourceDeployerProtocol:
     @property
-    def deployment_resources(self) -> List[DeploymentCardResource]:
+    def deployment_resources(self) -> list[DeploymentCardResource]:
         raise NotImplementedError
 
     @property
@@ -13,13 +13,13 @@ class DataSourceImageResourceDeployerProtocol:
         raise NotImplementedError
 
 
-    def deployment_resource_for_file_name(self, file_name: str) -> Optional[DeploymentCardResource]:
+    def deployment_resource_for_file_name(self, file_name: str) -> DeploymentCardResource | None:
         raise NotImplementedError
 
     def load_production_resources(self):
         raise NotImplementedError
 
-    def latest_deployment_resource(self, deployment_resource: DeploymentCardResource) -> Optional[DeploymentCardResource]:
+    def latest_deployment_resource(self, deployment_resource: DeploymentCardResource) -> DeploymentCardResource | None:
         raise NotImplementedError
 
     def stage_resource(self, deployment_resource: DeploymentCardResource, selected_resource: LocalCardResource):
@@ -34,7 +34,7 @@ class DataSourceImageResourceDeployerProtocol:
     def publish_staged_resources(self):
         raise NotImplementedError
 
-    def generate_new_file(self, file_name: str, placeholder_image_path: Optional[str]):
+    def generate_new_file(self, file_name: str, placeholder_image_path: str | None):
         raise NotImplementedError
 
     @property

@@ -1,6 +1,5 @@
 
 from datetime import datetime
-from typing import List
 
 from AppCore.Config import ConfigurationManager
 from AppCore.DataSource.DataSourceCachedHistory import DataSourceCachedHistory
@@ -27,7 +26,7 @@ class DataSourceRecentPublished(DataSourceCachedHistory):
                          data_serializer,
                          configuration)
 
-    def save_published_resources(self, deployment_resources: List[DeploymentCardResource]):
+    def save_published_resources(self, deployment_resources: list[DeploymentCardResource]):
         for e in deployment_resources:
             if e.staged_resource is not None:
                 self.add_resource(e.staged_resource, datetime.now())
