@@ -1,11 +1,12 @@
 
 import copy
-from typing import Optional
 
-from AppCore.Config import (Configuration, ConfigurationManager,
-                            MutableConfiguration)
-from AppUI.Models import (DraftListStyleSheet, PlayerStandingsListStyleSheet,
-                          WindowDimensions)
+from AppCore.Config import Configuration, ConfigurationManager, MutableConfiguration
+from AppUI.Models import (
+    DraftListStyleSheet,
+    PlayerStandingsListStyleSheet,
+    WindowDimensions,
+)
 
 
 class AppUIConfiguration():
@@ -16,6 +17,8 @@ class AppUIConfiguration():
         
     class Keys:
         DRAFT_LIST_STYLES = 'draft_list_styles'
+        MELEE_GG_CLIENT_ID = 'melee_gg_client_id'
+        MELEE_GG_CLIENT_SECRET = 'melee_gg_client_secret'
         PLAYER_STANDINGS_LIST_STYLES = 'player_standings_list_styles'
         PLAYER_STANDINGS_FOLDER_DIR_PATH = 'player_standings_folder_dir_path'
         PLAYER_STANDINGS_COUNT = 'player_standings_count'
@@ -38,6 +41,14 @@ class AppUIConfiguration():
         return DraftListStyleSheet.default_style()
 
     @property
+    def melee_gg_client_id(self) -> str | None:
+        return self._configuration.configuration_for_key(self.Keys.MELEE_GG_CLIENT_ID)
+    
+    @property
+    def melee_gg_client_secret(self) -> str | None:
+        return self._configuration.configuration_for_key(self.Keys.MELEE_GG_CLIENT_SECRET)
+
+    @property
     def player_standings_list_styles(self) -> PlayerStandingsListStyleSheet:
         styles_json = self._configuration.configuration_for_key(self.Keys.PLAYER_STANDINGS_LIST_STYLES)
         if styles_json is not None:
@@ -45,7 +56,7 @@ class AppUIConfiguration():
         return PlayerStandingsListStyleSheet.default_style()
 
     @property
-    def player_standings_folder_dir_path(self) -> Optional[str]:
+    def player_standings_folder_dir_path(self) -> str | None:
         return self._configuration.configuration_for_key(self.Keys.PLAYER_STANDINGS_FOLDER_DIR_PATH)
 
     @property
@@ -73,10 +84,16 @@ class MutableAppUIConfiguration(AppUIConfiguration):
     def set_draft_list_styles(self, value: DraftListStyleSheet):
         self._configuration.set_configuration_for_key(self.Keys.DRAFT_LIST_STYLES, value.to_data())
 
+    def set_melee_gg_client_id(self, value: str):
+        self._configuration.set_configuration_for_key(self.Keys.MELEE_GG_CLIENT_ID, value)
+
+    def set_melee_gg_client_secret(self, value: str):
+        self._configuration.set_configuration_for_key(self.Keys.MELEE_GG_CLIENT_SECRET, value)
+
     def set_player_standings_list_styles(self, value: PlayerStandingsListStyleSheet):
         self._configuration.set_configuration_for_key(self.Keys.PLAYER_STANDINGS_LIST_STYLES, value.to_data())
 
-    def set_player_standings_folder_dir_path(self, value: Optional[str]):
+    def set_player_standings_folder_dir_path(self, value: str | None):
         self._configuration.set_configuration_for_key(self.Keys.PLAYER_STANDINGS_FOLDER_DIR_PATH, value)
 
     def set_player_standings_count(self, value: int):

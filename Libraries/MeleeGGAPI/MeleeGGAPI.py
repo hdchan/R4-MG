@@ -3,7 +3,7 @@ import base64
 import json
 from urllib.request import Request, urlopen
 
-# https://melee.gg/swagger/ui/index#!/TournamentMatchApi/
+# https://melee.gg/swagger/index.html
 
 
 class MeleeGGAPI:
@@ -47,10 +47,11 @@ class MeleeGGAPI:
         return self._make_request(f"decklist/list/{tournament_id}")
 
     def get_match_list_current(self, tournament_id: str):
-        """
-        Lists all players in a specific tournament
-        """
-        return self._make_request(f"match/list/current/{tournament_id}")
+        # return self._make_request(f"match/list/current/{tournament_id}")
+        return self._make_request(f"match/list/round/{1775595}")
+
+    def get_match_list_round(self, round_id: str):
+        return self._make_request(f"match/list/round/{round_id}")
 
     def get_player_list(self, tournament_id: str):
         """

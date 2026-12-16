@@ -1,14 +1,18 @@
-from typing import List, Tuple
+
 
 from AppUI.AppDependenciesInternalProviding import AppDependenciesInternalProviding
-from AppUI.UIComponents.Settings.SettingsContainerChildProtocol import SettingsContainerChildProtocol
-from R4UI import (HorizontalBoxLayout, PushButton, RWidget, RTabWidget,
-                  VerticalBoxLayout)
+from AppUI.UIComponents.Settings.SettingsContainerChildProtocol import (
+    SettingsContainerChildProtocol,
+)
+from R4UI import HorizontalBoxLayout, PushButton, RTabWidget, RWidget, VerticalBoxLayout
 
 from .DraftListSettingsViewController import DraftListSettingsViewController
 from .ImageDeploymentSettingsViewController import ImageDeploymentSettingsViewController
+from .PlayerStandingsListSettingsViewController import (
+    PlayerStandingsListSettingsViewController,
+)
 from .ToggleSettingsViewController import ToggleSettingsViewController
-from .PlayerStandingsListSettingsViewController import PlayerStandingsListSettingsViewController
+from .MeleeGGSettingsViewController import MeleeGGSettingsViewController
 
 class AppSettingsViewController(RWidget):
 
@@ -23,11 +27,12 @@ class AppSettingsViewController(RWidget):
     def _setup_view(self):
         self.setWindowTitle("Settings")
 
-        self._children: List[Tuple[SettingsContainerChildProtocol, str]] = [
+        self._children: list[tuple[SettingsContainerChildProtocol, str]] = [
             (ImageDeploymentSettingsViewController(self._app_dependencies_provider), "Image Deployer"),
             (DraftListSettingsViewController(self._app_dependencies_provider), "Draft List"),
             (ToggleSettingsViewController(self._app_dependencies_provider), "Toggles"),
-            (PlayerStandingsListSettingsViewController(self._app_dependencies_provider), "Player Standings List")
+            (PlayerStandingsListSettingsViewController(self._app_dependencies_provider), "Player Standings List"),
+            (MeleeGGSettingsViewController(self._app_dependencies_provider), "Melee.gg")
         ]
         
         self._tab_widget = RTabWidget(self._children)

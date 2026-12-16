@@ -3,7 +3,9 @@ from typing import Any
 from AppCore.DataSource.DeckMeta.DataSourceDeckMetaClientProtocol import (
     DataSourceDeckMetaClientProtocol,
 )
-from AppCore.DataSource.Matches.DataSourceMatchesClientProtocol import DataSourceMatchesClientProtocol
+from AppCore.DataSource.Matches.DataSourceMatchesClientProtocol import (
+    DataSourceMatchesClientProtocol,
+)
 from Libraries.MeleeGGAPI.MeleeGGAPI import MeleeGGAPI
 from SWUApp.SWUAppDependenciesProviding import SWUAppDependenciesProviding
 
@@ -19,7 +21,10 @@ class MeleeGGClient(DataSourceDeckMetaClientProtocol, DataSourceMatchesClientPro
 
     @property
     def _credentialed_api(self) -> MeleeGGAPI:
-        # self._configuration_manager.configuration.
+        # TODO: refactor so keys are static variables that can be referenced
+        client_id = self._configuration_manager.configuration.core_configuration.configuration_for_key('melee_gg_client_id')
+        client_secret = self._configuration_manager.configuration.core_configuration.configuration_for_key('melee_gg_client_secret')
+        self._api.set_credentials(client_id=client_id, client_secret=client_secret)
         return self._api
 
     def deck_list_identifiers_ranked(self) -> list[str]:

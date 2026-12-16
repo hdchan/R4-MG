@@ -2,15 +2,24 @@
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QFileDialog
-from AppUI.AppDependenciesInternalProviding import \
-    AppDependenciesInternalProviding
+
+from AppUI.AppDependenciesInternalProviding import AppDependenciesInternalProviding
 from AppUI.Configuration import MutableAppUIConfiguration
-from AppUI.Models.PlayerStandingsListStyleSheet import \
-    PlayerStandingsListStyleSheet
-from R4UI import (GridLayout, HorizontalBoxLayout, HorizontalLabeledInputRow,
-                  Label, LineEditInt, LineEditText, PushButton, RBoldLabel,
-                  RHeaderLabel, ScrollArea, VerticalBoxLayout,
-                  VerticalGroupBox)
+from AppUI.Models.PlayerStandingsListStyleSheet import PlayerStandingsListStyleSheet
+from R4UI import (
+    GridLayout,
+    HorizontalBoxLayout,
+    HorizontalLabeledInputRow,
+    Label,
+    LineEditInt,
+    LineEditText,
+    PushButton,
+    RBoldLabel,
+    RHeaderLabel,
+    ScrollArea,
+    VerticalBoxLayout,
+    VerticalGroupBox,
+)
 
 from .SettingsContainerChildProtocol import SettingsContainerChildProtocol
 
