@@ -2,6 +2,7 @@
 import base64
 import json
 from urllib.request import Request, urlopen
+from urllib.parse import urlencode
 
 # https://melee.gg/swagger/index.html
 
@@ -13,6 +14,13 @@ class MeleeGGAPI:
             self._page = page
             self._page_size = page_size
 
+        @property
+        def query_params(self) -> str:
+            result = urlencode({
+                'Page': self._page,
+                'PageSize': self._page_size
+            })
+            return result
 
 
     def __init__(self, client_id: str | None = None, client_secret: str | None = None):
@@ -31,7 +39,7 @@ class MeleeGGAPI:
 
     def _make_request(self, endpoint: str, params: "MeleeGGAPI.Parameters | None" = None):
         request = Request(
-            f"https://melee.gg/api/{endpoint}",
+            f"https://melee.gg/api/{endpoint}?{params.query_params}",
             headers={"Authorization": f"Basic {self._auth_token}"},
         )
 
@@ -46,9 +54,9 @@ class MeleeGGAPI:
         """
         return self._make_request(f"decklist/list/{tournament_id}")
 
-    def get_match_list_current(self, tournament_id: str):
+    def get_match_list_current(self, tournament_id: str, params: "MeleeGGAPI.Parameters | None" = None):
         # return self._make_request(f"match/list/current/{tournament_id}")
-        return self._make_request(f"match/list/round/{1775595}")
+        return self._make_request(f"match/list/round/{1775592}", params)
 
     def get_match_list_round(self, round_id: str):
         return self._make_request(f"match/list/round/{round_id}")

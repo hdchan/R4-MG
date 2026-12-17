@@ -13,7 +13,7 @@ class DataSourceMatchesProvider(DataSourceMatchesProviding):
                  configuration_manager: ConfigurationManager,
                  observation_tower: ObservationTower,
                  data_source_client: DataSourceMatchesProtocol):
-        self._data_source_matches = DataSourceMatches(data_source_client)
+        self._data_source_matches = DataSourceMatches(observation_tower, data_source_client)
 
     @property
     def data_source_matches(self) -> DataSourceMatchesProtocol:
