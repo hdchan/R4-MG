@@ -8,9 +8,9 @@ from AppCore.DataSource.Matches.DataSourceMatchesClientProtocol import (
 )
 from AppCore.DataSource.Matches.DataSourceMatchesProtocol import Match
 from AppCore.Models import SearchConfiguration
+from Libraries.MeleeGGAPI.MeleeGGAPI import MeleeGGAPI
 from SWUApp.Models import SWUCardSearchConfiguration
 from SWUApp.Models.CardType import CardType
-from Libraries.MeleeGGAPI.MeleeGGAPI import MeleeGGAPI
 from SWUApp.SWUAppDependenciesProviding import SWUAppDependenciesProviding
 
 

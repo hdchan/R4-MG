@@ -1,7 +1,8 @@
 
 from AppCore.Models import SearchConfiguration
+
 from ..Models.CardType import CardType
-from typing import Optional
+
 
 class SWUCardSearchConfiguration(SearchConfiguration):
     def __init__(self):
@@ -34,31 +35,31 @@ class SWUCardSearchConfiguration(SearchConfiguration):
         self.metadata[self.SWUSearchConfigKeys.CARD_TYPE] = value.value
 
     @property
-    def subtitle(self) -> Optional[str]:
+    def subtitle(self) -> str | None:
         if self.SWUSearchConfigKeys.SUBTITLE in self.metadata:
             return self.metadata[self.SWUSearchConfigKeys.SUBTITLE]
         return None
     
     @subtitle.setter
-    def subtitle(self, value: Optional[str]):
+    def subtitle(self, value: str | None):
         self.metadata[self.SWUSearchConfigKeys.SUBTITLE] = value
 
     @property
-    def card_set(self) -> Optional[str]:
+    def card_set(self) -> str | None:
         if self.SWUSearchConfigKeys.CARD_SET in self.metadata:
             return self.metadata[self.SWUSearchConfigKeys.CARD_SET]
         return None
     
     @card_set.setter
-    def card_set(self, value: Optional[str]):
+    def card_set(self, value: str | None):
         self.metadata[self.SWUSearchConfigKeys.CARD_SET] = value
 
     @property
-    def card_number(self) -> Optional[str]:
+    def card_number(self) -> str | None:
         if self.SWUSearchConfigKeys.CARD_NUMBER in self.metadata:
             return self.metadata[self.SWUSearchConfigKeys.CARD_NUMBER]
         return None
     
     @card_number.setter
-    def card_number(self, value: Optional[str]):
+    def card_number(self, value: str | None):
         self.metadata[self.SWUSearchConfigKeys.CARD_NUMBER] = value

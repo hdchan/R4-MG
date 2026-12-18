@@ -1,5 +1,5 @@
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from PySide6.QtCore import QStandardPaths
 
@@ -138,20 +138,20 @@ class Configuration():
         obj.__default_config_json = underlying_json
         return obj
     
-    def __init__(self, underlying_json: Dict[str, Any]):
+    def __init__(self, underlying_json: dict[str, Any]):
         self._app_name = self.APP_NAME
         self._app_ui_version = self.APP_VERSION
         self._settings_version = self.SETTINGS_VERSION
         self._underlying_json = underlying_json
 
         default_config = Configuration.default()
-        self.__default_config_json: Dict[str, Any] = default_config._underlying_json
+        self.__default_config_json: dict[str, Any] = default_config._underlying_json
 
         assert(default_config.is_developer_mode is False)
         assert(self._underlying_json is not None)
         assert(self.__default_config_json is not None)
      
-    def to_data(self) -> Dict[str, Any]:
+    def to_data(self) -> dict[str, Any]:
         return self._underlying_json
 
     @property
@@ -170,15 +170,15 @@ class Configuration():
         return self._app_ui_version
     
     @property
-    def _settings(self) -> Dict[str, Any]:
+    def _settings(self) -> dict[str, Any]:
         return self._get_with_default(self.Keys.SETTINGS)
 
     @property
-    def _toggles(self) -> Dict[str, Any]:
+    def _toggles(self) -> dict[str, Any]:
         return self._get_with_default(self.Keys.TOGGLES)
     
     # MARK: - Generic config
-    def configuration_for_key(self, key: str) -> Optional[Any]:
+    def configuration_for_key(self, key: str) -> Any | None:
         return self._get_with_default_settings(key)
     
 
@@ -205,8 +205,8 @@ class Configuration():
             return self.Settings.SearchSource.DEFAULT
     
     @property 
-    def custom_directory_search_path(self) -> Optional[str]:
-        value: Optional[str] = self._get_with_default_settings(self.Settings.Keys.CUSTOM_DIRECTORY_SEARCH_PATH)
+    def custom_directory_search_path(self) -> str | None:
+        value: str | None = self._get_with_default_settings(self.Settings.Keys.CUSTOM_DIRECTORY_SEARCH_PATH)
         if value is not None and not value.isspace():
             return f'{self._get_with_default_settings(self.Settings.Keys.CUSTOM_DIRECTORY_SEARCH_PATH)}'
         return None
@@ -248,7 +248,7 @@ class Configuration():
         return self._get_with_default_settings(self.Settings.Keys.DRAFT_LIST_ADD_CARD_MODE)
     
     @property
-    def draft_list_add_card_deployment_destination(self) -> Optional[str]:
+    def draft_list_add_card_deployment_destination(self) -> str | None:
         return self._get_with_default_settings(self.Settings.Keys.DRAFT_LIST_ADD_CARD_DEPLOYMENT_DESTINATION)
 
     # MARK: - Toggles
@@ -364,10 +364,10 @@ class Configuration():
     Convenience method to set default value based on path and return.
     Will recursively set default value if path does not exist.
     '''
-    def _get_with_default(self, key: str, path: List[str] = []) -> Any:
-        under: Dict[str, Any] = self._underlying_json
-        default: Dict[str, Any] = self.__default_config_json
-        traversed: List[str] = []
+    def _get_with_default(self, key: str, path: list[str] = []) -> Any:
+        under: dict[str, Any] = self._underlying_json
+        default: dict[str, Any] = self.__default_config_json
+        traversed: list[str] = []
         for p in path:
             if p not in under:
                 self._get_with_default(p, traversed)
@@ -403,7 +403,7 @@ class MutableConfiguration(Configuration):
     def set_search_source(self, source: Configuration.Settings.SearchSource):
         self._settings[self.Settings.Keys.SEARCH_SOURCE] = source.value
 
-    def set_custom_directory_search_path(self, value: Optional[str]):
+    def set_custom_directory_search_path(self, value: str | None):
         self._settings[self.Settings.Keys.CUSTOM_DIRECTORY_SEARCH_PATH] = value
 
     def set_show_resource_details(self, value: bool):
@@ -437,7 +437,7 @@ class MutableConfiguration(Configuration):
     def set_draft_list_add_card_mode(self, value: Configuration.Settings.DraftListAddCardMode):
         self._settings[self.Settings.Keys.DRAFT_LIST_ADD_CARD_MODE] = value.value
     
-    def set_draft_list_add_card_deployment_destination(self, value: Optional[str]):
+    def set_draft_list_add_card_deployment_destination(self, value: str | None):
         self._settings[self.Settings.Keys.DRAFT_LIST_ADD_CARD_DEPLOYMENT_DESTINATION] = value
     
     def set_configuration_for_key(self, key: str, value: Any):

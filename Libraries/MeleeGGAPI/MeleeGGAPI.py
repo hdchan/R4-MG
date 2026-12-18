@@ -55,7 +55,7 @@ class MeleeGGAPI:
         return self._make_request(f"decklist/list/{tournament_id}")
 
     def get_match_list_current(self, tournament_id: str, params: "MeleeGGAPI.Parameters | None" = None):
-        # return self._make_request(f"match/list/current/{tournament_id}")
+        # return self._make_request(f"match/list/current/{tournament_id}", params)
         return self._make_request(f"match/list/round/{1775592}", params)
 
     def get_match_list_round(self, round_id: str):

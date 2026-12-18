@@ -1,15 +1,15 @@
 import copy
 import os
-from typing import Any, List, Optional, Tuple
+from typing import Any
 
 from AppCore.Config import Configuration
 from AppCore.CoreDependenciesInternalProviding import CoreDependenciesInternalProviding
-from Libraries.DataFetcher import DataFetcherLocal
 from AppCore.Models import LocalCardResource, SearchConfiguration
 from AppCore.Observation.Events import (
     CardSearchEvent,
     LocalCardResourceSelectedFromDataSourceEvent,
 )
+from Libraries.DataFetcher import DataFetcherLocal
 
 from ..Models.DataSourceSelectedLocalCardResource import (
     DataSourceSelectedLocalCardResourceProtocol,
@@ -22,7 +22,7 @@ class CustomDirectorySearchDataSourceDelegate:
     def ds_completed_search_with_result(self,
                                         ds: 'CustomDirectorySearchDataSource',
                                         search_configuration: SearchConfiguration,
-                                        error: Optional[Exception]) -> None:
+                                        error: Exception | None) -> None:
         raise Exception
 
     def ds_did_retrieve_card_resource_for_card_selection(self,
@@ -35,7 +35,7 @@ class CustomDirectorySearchDataSource(DataSourceSelectedLocalCardResourceProtoco
 
     class CardResourceProvider:
         def __init__(self,
-                     file_name_components: Tuple[str, str],
+                     file_name_components: tuple[str, str],
                      directory_path: str):
             self._file_name_components = file_name_components
             self._directory_path = directory_path
@@ -69,15 +69,15 @@ class CustomDirectorySearchDataSource(DataSourceSelectedLocalCardResourceProtoco
         self._platform_service_provider = core_dependencies_internal_provider.platform_service_provider
         self._observation_tower = core_dependencies_internal_provider.observation_tower
         self._image_resource_processor_provider = core_dependencies_internal_provider.image_resource_processor_provider
-        self._selected_index: Optional[int] = None
+        self._selected_index: int | None = None
 
-        self._trading_card_providers: List[CustomDirectorySearchDataSource.CardResourceProvider] = [
+        self._trading_card_providers: list[CustomDirectorySearchDataSource.CardResourceProvider] = [
         ]
 
-        self.delegate: Optional[CustomDirectorySearchDataSourceDelegate] = None
+        self.delegate: CustomDirectorySearchDataSourceDelegate | None = None
 
     @property
-    def selected_local_resource(self) -> Optional[LocalCardResource]:
+    def selected_local_resource(self) -> LocalCardResource | None:
         index = self._selected_index
         if index is None:
             return None
@@ -90,18 +90,18 @@ class CustomDirectorySearchDataSource(DataSourceSelectedLocalCardResourceProtoco
         return self._configuration_manager.configuration
 
     @property
-    def resource_display_names(self) -> List[str]:
-        result_list: List[str] = []
+    def resource_display_names(self) -> list[str]:
+        result_list: list[str] = []
         for provider in self._trading_card_providers:
             result_list.append(provider.file_name)
         return result_list
 
     @property
-    def source_display_name(self) -> Optional[str]:
+    def source_display_name(self) -> str | None:
         return self._directory_path
 
     @property
-    def _directory_path(self) -> Optional[str]:
+    def _directory_path(self) -> str | None:
         # NOTE: we can't put trailing slash in configuration, otherwise it will append when reading
         return f'{self._configuration.custom_directory_search_path}/'
 
@@ -139,8 +139,8 @@ class CustomDirectorySearchDataSource(DataSourceSelectedLocalCardResourceProtoco
                                         search_configuration)
         self._observation_tower.notify(initial_event)
 
-        def callback(result: Tuple[List[Tuple[str, str]], Optional[Exception]]):
-            def create_trading_card_resource(file_name_components: Tuple[str, str]):
+        def callback(result: tuple[list[tuple[str, str]], Exception | None]):
+            def create_trading_card_resource(file_name_components: tuple[str, str]):
                 return self.CardResourceProvider(file_name_components, dir_path)
             result_list, error = result
             self._trading_card_providers = list(
@@ -159,21 +159,21 @@ class CustomDirectorySearchDataSource(DataSourceSelectedLocalCardResourceProtoco
             self._perform_search, callback, search_configuration=search_configuration)
 
     # MARK: - async work
-    def _perform_search(self, args: Any) -> Tuple[List[Tuple[str, str]], Optional[Exception]]:
+    def _perform_search(self, args: Any) -> tuple[list[tuple[str, str]], Exception | None]:
         search_configuration: SearchConfiguration = args.get(
             'search_configuration')
 
         search_filtered_string = "".join(
             filter(str.isalnum, search_configuration.card_name.lower()))
 
-        def filter_the_result(card: Tuple[str, str]):
+        def filter_the_result(card: tuple[str, str]):
             # if search_configuration.card_name.replace(" ", "") == '':
             #     return True
             file_filtered_string = "".join(
                 filter(str.isalnum, card[0].lower()))
             return (search_filtered_string in file_filtered_string)
 
-        def sort_the_result(card: Tuple[str, str]):
+        def sort_the_result(card: tuple[str, str]):
             return card[0]
 
         if self._directory_path is None:
@@ -181,7 +181,7 @@ class CustomDirectorySearchDataSource(DataSourceSelectedLocalCardResourceProtoco
         try:
             files = [f for f in os.listdir(self._directory_path) if os.path.isfile(
                 os.path.join(self._directory_path, f))]
-            result: List[Tuple[str, str]] = []
+            result: list[tuple[str, str]] = []
             for file_name_with_ext in files:
                 file_name_components = os.path.splitext(file_name_with_ext)
                 if file_name_components[1] == f'.{PNG_EXTENSION}':
