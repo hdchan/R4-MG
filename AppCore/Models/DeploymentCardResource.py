@@ -17,3 +17,10 @@ class DeploymentCardResource:
     @property
     def can_publish_staged_resource(self) -> bool:
         return self.staged_resource is None or self.staged_resource is not None and self.staged_resource.is_ready
+
+    def __eq__(self, other):  # type: ignore
+        if not isinstance(other, DeploymentCardResource):
+            # don't attempt to compare against unrelated types
+            raise NotImplementedError
+
+        return (self.production_resource == other.production_resource)

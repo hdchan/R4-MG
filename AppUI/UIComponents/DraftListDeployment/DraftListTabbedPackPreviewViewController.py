@@ -1,34 +1,38 @@
 
-from typing import Optional
-
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtWidgets import QTabWidget
 
 from AppCore.Config import Configuration
 from AppCore.DataSource.DraftList import DataSourceDraftListProtocol
+from AppCore.DataSource.DraftList.Events import DraftPackUpdatedEvent
 from AppCore.DataSource.ImageResourceDeployer.DataSourceImageResourceDeployerProtocol import (
     DataSourceImageResourceDeployerProtocol,
 )
+from AppCore.DataSource.ImageResourceDeployer.Events import (
+    DataSourceImageResourceDeployerStateUpdatedEvent,
+    ProductionCardResourcesLoadEvent,
+)
 from AppCore.ImageResourceProcessor.Events import LocalCardResourceFetchEvent
-from AppCore.Models import LocalResourceDataSourceProviding
+from AppCore.Models import DeploymentCardResource, LocalResourceDataSourceProviding
 from AppCore.Observation.Events import (
     ConfigurationUpdatedEvent,
-    
     LocalCardResourceSelectedFromDataSourceEvent,
 )
-from AppCore.DataSource.DraftList.Events import DraftPackUpdatedEvent
 from AppCore.Observation.ObservationTower import (
     TransmissionProtocol,
     TransmissionReceiverProtocol,
 )
-from AppCore.DataSource.ImageResourceDeployer.Events import DataSourceImageResourceDeployerStateUpdatedEvent, ProductionCardResourcesLoadEvent
+from AppCore.Service.WebSocket.WebSocketServiceProtocol import WebSocketServiceStatus
 from AppUI.AppDependenciesInternalProviding import AppDependenciesInternalProviding
+from AppUI.UIComponents.Misc.DeploymentDestinationSelectionViewController import (
+    DeploymentDestinationSelectionViewController,
+    DeploymentDestinationSelectionViewControllerDelegate,
+)
 from R4UI import (
     HorizontalBoxLayout,
     PushButton,
     RActionMenuItem,
     RBoldLabel,
-    RComboBox,
     RMenuListBuilder,
     RWidget,
     VerticalBoxLayout,
@@ -39,15 +43,13 @@ from .DraftListTablePackPreviewViewController import (
     DraftListTablePackPreviewViewControllerDelegate,
 )
 
-from AppCore.Service.WebSocket.WebSocketServiceProtocol import WebSocketServiceStatus
-
 
 class DraftListTabbedPackPreviewViewControllerDraftListTablePackPreviewViewControllerDelegate(DraftListTablePackPreviewViewControllerDelegate):
     def __init__(self, pack_identifier: str):
         self._pack_identifier = pack_identifier
 
     @property
-    def dlp_pack_identifier(self) -> Optional[str]:
+    def dlp_pack_identifier(self) -> str | None:
         return self._pack_identifier
 
     @property
@@ -55,7 +57,7 @@ class DraftListTabbedPackPreviewViewControllerDraftListTablePackPreviewViewContr
         return False
 
 
-class DraftListTabbedPackPreviewViewController(RWidget, TransmissionReceiverProtocol):
+class DraftListTabbedPackPreviewViewController(RWidget, TransmissionReceiverProtocol, DeploymentDestinationSelectionViewControllerDelegate):
     def __init__(self,
                  app_dependencies_provider: AppDependenciesInternalProviding,
                  data_source_local_resource_provider: LocalResourceDataSourceProviding):
@@ -102,19 +104,21 @@ class DraftListTabbedPackPreviewViewController(RWidget, TransmissionReceiverProt
 
         self._add_card_button = PushButton(None, self._add_resource)
 
-        self._deployment_destination_selection = RComboBox()
+        # self._deployment_destination_selection = RComboBox()
+
+        self._updated_deployment_destination_configuration = DeploymentDestinationSelectionViewController(self._app_dependencies_provider)
+        self._updated_deployment_destination_configuration.delegate = self
         self._reset_deployment_destination_selection()
 
         self._deployment_destination_configuration = HorizontalBoxLayout([
                 RBoldLabel("Deployment Destination"),
-                self._deployment_destination_selection,
+                self._updated_deployment_destination_configuration,
             ])
 
         VerticalBoxLayout([
             self._tab_widget,
             self._add_card_button,
             self._deployment_destination_configuration,
-
         ]).set_layout_to_widget(self)
 
         if self._data_source_draft_list.pack_list_count == 0:
@@ -123,32 +127,17 @@ class DraftListTabbedPackPreviewViewController(RWidget, TransmissionReceiverProt
         self._sync_ui()
 
     def _reset_deployment_destination_selection(self):
-        try:
-            # we need to specify what we want to disconnect, otherwise it won't disconnect
-            self._deployment_destination_selection.currentIndexChanged.disconnect(
-                self._deployment_destination_selection_changed)
-        except Exception:
-            pass
-        self._deployment_destination_selection.clear()
-        self._deployment_destination_selection.addItems(
-            ["None"] + [stuff.production_resource.file_name_with_ext for stuff in self._data_source_image_resource_deployer.deployment_resources])
         destination_string = self._configuration.draft_list_add_card_deployment_destination
-        if destination_string:
-            self._deployment_destination_selection.setCurrentText(destination_string)
-        else:
-            self._deployment_destination_selection.setCurrentText("")
-        self._deployment_destination_selection.currentIndexChanged.connect(
-            self._deployment_destination_selection_changed)
+        self._updated_deployment_destination_configuration.set_selected_destination_from_string(destination_string)
+        self._updated_deployment_destination_configuration.reset_deployment_destination_selection()
 
-    def _deployment_destination_selection_changed(self, val: int):
-        # if self._deployment_destination_selection.count() == 0:
-        #     return
-        # set and save config
+    # MARK: - DeploymentDestinationSelectionViewControllerDelegate
+    def dds_deployment_destination_selection_changed(self, deployment_card_resource: DeploymentCardResource | None):
         new_config = self._configuration_manager.mutable_configuration()
-        destination_string: Optional[str] = None  # first option is null
-        if val > 0:
-            destination_string = self._deployment_destination_selection.itemText(
-                val)
+        destination_string: str | None = None  # first option is null
+        if deployment_card_resource is not None:
+            destination_string = deployment_card_resource.production_resource.file_name_with_ext
+
         new_config.set_draft_list_add_card_deployment_destination(
             destination_string)
         self._configuration_manager.save_configuration(new_config)
@@ -276,3 +265,5 @@ class DraftListTabbedPackPreviewViewController(RWidget, TransmissionReceiverProt
             self._sync_ui()
         if type(event) is ProductionCardResourcesLoadEvent:
             self._reset_deployment_destination_selection()
+
+
