@@ -1,11 +1,15 @@
 
 from PySide6.QtWidgets import QListWidget, QListWidgetItem
 
+from AppCore.DataSource.DataSourceCustomDirectorySearch import (
+    CustomDirectorySearchDataSource,
+    CustomDirectorySearchDataSourceDelegate,
+)
 from AppCore.DataSource.Matches import DataSourceMatchesProtocol
 from AppCore.DataSource.Matches.Events.MatchListUpdatedEvent import (
     MatchListUpdatedEvent,
 )
-from AppCore.Models import SearchConfiguration
+from AppCore.Models import LocalCardResource, SearchConfiguration
 from AppCore.Observation import TransmissionProtocol, TransmissionReceiverProtocol
 from AppUI.AppDependenciesInternalProviding import AppDependenciesInternalProviding
 from AppUI.Configuration.AppUIConfiguration import AppUIConfigurationManager
@@ -24,14 +28,41 @@ from R4UI import (
 
 
 class PlayerCardsViewController(RWidget):
+    class IndividualPreviewViewController(ImagePreviewViewController, CustomDirectorySearchDataSourceDelegate):
+        def __init__(self, app_dependencies_provider: AppDependenciesInternalProviding):
+            super().__init__(app_dependencies_provider=app_dependencies_provider, can_post_process=False)
+            self._custom_dir_search_data_source = self._app_dependencies_provider.new_instance_custom_directory_search_data_source(self)
+
+        def set_search_config(self, search_config: SearchConfiguration):
+            self._custom_dir_search_data_source.search(search_config)
+
+        def ds_completed_search_with_result(self,
+                                            ds: CustomDirectorySearchDataSource,
+                                            search_configuration: SearchConfiguration,
+                                            error: Exception | None) -> None:
+
+            ds.select_card_resource_for_card_selection(0)
+
+        def ds_did_retrieve_card_resource_for_card_selection(self,
+                                                            ds: 'CustomDirectorySearchDataSource',
+                                                            local_resource: LocalCardResource) -> None:
+                                                            # found_resource = ds.local_resource_for_index(0)
+            self.set_image(local_resource)
+
     def __init__(self, app_dependencies_provider: AppDependenciesInternalProviding):
         super().__init__()
         self._app_dependencies_provider = app_dependencies_provider
         self._setup_view()
 
     def _setup_view(self):
-        self._first_card_preview = ImagePreviewViewController(self._app_dependencies_provider, False)
-        self._second_card_preview = ImagePreviewViewController(self._app_dependencies_provider, False)
+        self._first_card_preview = PlayerCardsViewController.IndividualPreviewViewController(self._app_dependencies_provider)
+        self._second_card_preview = PlayerCardsViewController.IndividualPreviewViewController(self._app_dependencies_provider)
+
+        self._image_previews: list[PlayerCardsViewController.IndividualPreviewViewController] = [
+            self._first_card_preview,
+            self._second_card_preview
+        ]
+
         HorizontalBoxLayout([
             self._first_card_preview,
             self._second_card_preview
@@ -39,11 +70,18 @@ class PlayerCardsViewController(RWidget):
 
         self._sync_ui()
 
+    def clear(self):
+        for v in self._image_previews:
+            v.clear_image()
+
     def set_search_config(self, searches: list[SearchConfiguration]):
-        pass
+        for i, s in enumerate(searches):
+            if i < len(self._image_previews):
+                self._image_previews[i].set_search_config(s)
 
     def _sync_ui(self):
         pass
+
 
 class MatchesViewController(RWidget, TransmissionReceiverProtocol):
     def __init__(self,
@@ -99,7 +137,11 @@ class MatchesViewController(RWidget, TransmissionReceiverProtocol):
         self._app_dependencies_provider.data_source_matches_provider.data_source_matches.retrieve_matches_list(self._line_edit_tournament_id.text())
 
     def get_selection(self):
+        self._player_1_cards_view.clear()
+        self._player_2_cards_view.clear()
+
         selected_indexes = self._match_list_table.selectedIndexes()
+
         if len(selected_indexes) > 0:
             index = selected_indexes[0].row()
             selected_match = self._data_source_matches.match_list[index]
