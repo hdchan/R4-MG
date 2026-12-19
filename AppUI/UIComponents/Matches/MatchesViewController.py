@@ -9,13 +9,21 @@ from AppCore.DataSource.Matches import DataSourceMatchesProtocol
 from AppCore.DataSource.Matches.Events.MatchListUpdatedEvent import (
     MatchListUpdatedEvent,
 )
-from AppCore.Models import LocalCardResource, SearchConfiguration
+from AppCore.Models import (
+    DeploymentCardResource,
+    LocalCardResource,
+    SearchConfiguration,
+)
 from AppCore.Observation import TransmissionProtocol, TransmissionReceiverProtocol
 from AppUI.AppDependenciesInternalProviding import AppDependenciesInternalProviding
 from AppUI.Configuration.AppUIConfiguration import AppUIConfigurationManager
 from AppUI.Models import PlayerStandingsListStyleSheet
 from AppUI.UIComponents.ImagePreview.ImagePreviewViewController import (
     ImagePreviewViewController,
+)
+from AppUI.UIComponents.Misc.DeploymentDestinationSelectionViewController import (
+    DeploymentDestinationSelectionViewController,
+    DeploymentDestinationSelectionViewControllerDelegate,
 )
 from R4UI import (
     HorizontalBoxLayout,
@@ -28,10 +36,25 @@ from R4UI import (
 
 
 class PlayerCardsViewController(RWidget):
-    class IndividualPreviewViewController(ImagePreviewViewController, CustomDirectorySearchDataSourceDelegate):
+    class IndividualPreviewViewController(RWidget, CustomDirectorySearchDataSourceDelegate, DeploymentDestinationSelectionViewControllerDelegate):
         def __init__(self, app_dependencies_provider: AppDependenciesInternalProviding):
-            super().__init__(app_dependencies_provider=app_dependencies_provider, can_post_process=False)
+            super().__init__()
+            self._app_dependencies_provider = app_dependencies_provider
             self._custom_dir_search_data_source = self._app_dependencies_provider.new_instance_custom_directory_search_data_source(self)
+            self._setup_view()
+
+        def _setup_view(self):
+            self._image_preview = ImagePreviewViewController(self._app_dependencies_provider, can_post_process=False)
+            self._deployment_destination_selection = DeploymentDestinationSelectionViewController(self._app_dependencies_provider)
+            self._deployment_destination_selection.delegate = self
+            self._deployment_destination_selection.reset_deployment_destination_selection()
+            VerticalBoxLayout([
+                self._image_preview,
+                self._deployment_destination_selection
+            ]).set_layout_to_widget(self)
+
+        def clear_image(self):
+            self._image_preview.clear_image()
 
         def set_search_config(self, search_config: SearchConfiguration):
             self._custom_dir_search_data_source.search(search_config)
@@ -47,7 +70,10 @@ class PlayerCardsViewController(RWidget):
                                                             ds: 'CustomDirectorySearchDataSource',
                                                             local_resource: LocalCardResource) -> None:
                                                             # found_resource = ds.local_resource_for_index(0)
-            self.set_image(local_resource)
+            self._image_preview.set_image(local_resource)
+
+        def dds_deployment_destination_selection_changed(self, deployment_card_resource: DeploymentCardResource | None):
+            pass
 
     def __init__(self, app_dependencies_provider: AppDependenciesInternalProviding):
         super().__init__()
