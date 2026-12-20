@@ -389,7 +389,9 @@ class Configuration():
         return self._get_with_default(key, [self.Keys.TOGGLES])
     
 class MutableConfiguration(Configuration):
-    
+    def set_configuration_for_key(self, key: str, value: Any):
+        self._settings[key] = value
+
     # MARK - User settings
     def set_hide_image_preview(self, value: bool):
         self._settings[self.Settings.Keys.HIDE_IMAGE_PREVIEW] = value
@@ -439,9 +441,6 @@ class MutableConfiguration(Configuration):
     
     def set_draft_list_add_card_deployment_destination(self, value: str | None):
         self._settings[self.Settings.Keys.DRAFT_LIST_ADD_CARD_DEPLOYMENT_DESTINATION] = value
-    
-    def set_configuration_for_key(self, key: str, value: Any):
-        self._settings[key] = value
     
     # MARK: - Toggles
     def set_is_draft_list_image_preview_enabled(self, value: bool):

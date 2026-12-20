@@ -5,6 +5,9 @@ from AppCore.DataSource.DataSourceCustomDirectorySearch import (
     CustomDirectorySearchDataSource,
     CustomDirectorySearchDataSourceDelegate,
 )
+from AppCore.DataSource.ImageResourceDeployer.Events import (
+    ProductionCardResourcesLoadEvent,
+)
 from AppCore.DataSource.Matches import DataSourceMatchesProtocol
 from AppCore.DataSource.Matches.Events.MatchListUpdatedEvent import (
     MatchListUpdatedEvent,
@@ -17,7 +20,6 @@ from AppCore.Models import (
 from AppCore.Observation import TransmissionProtocol, TransmissionReceiverProtocol
 from AppUI.AppDependenciesInternalProviding import AppDependenciesInternalProviding
 from AppUI.Configuration.AppUIConfiguration import AppUIConfigurationManager
-from AppUI.Models import PlayerStandingsListStyleSheet
 from AppUI.UIComponents.ImagePreview.ImagePreviewViewController import (
     ImagePreviewViewController,
 )
@@ -36,22 +38,44 @@ from R4UI import (
 
 
 class PlayerCardsViewController(RWidget):
-    class IndividualPreviewViewController(RWidget, CustomDirectorySearchDataSourceDelegate, DeploymentDestinationSelectionViewControllerDelegate):
-        def __init__(self, app_dependencies_provider: AppDependenciesInternalProviding):
+    class IndividualPreviewViewController(RWidget,
+                                          CustomDirectorySearchDataSourceDelegate,
+                                          DeploymentDestinationSelectionViewControllerDelegate):
+        def __init__(self,
+                     app_dependencies_provider: AppDependenciesInternalProviding,
+                     settings_identifier: str):
             super().__init__()
             self._app_dependencies_provider = app_dependencies_provider
-            self._custom_dir_search_data_source = self._app_dependencies_provider.new_instance_custom_directory_search_data_source(self)
+            self._custom_dir_search_data_source = self._app_dependencies_provider.new_instance_custom_directory_search_data_source(
+                self)
+            self._configuration_manager = self._app_dependencies_provider.configuration_manager
+            self._settings_identifier = settings_identifier
             self._setup_view()
 
+            app_dependencies_provider.observation_tower.subscribe_multi(
+            self, [MatchListUpdatedEvent])
+
+
+        @property
+        def _configuration_key(self) -> str:
+            return f'matches_deployment_{self._settings_identifier}'
+
         def _setup_view(self):
-            self._image_preview = ImagePreviewViewController(self._app_dependencies_provider, can_post_process=False)
-            self._deployment_destination_selection = DeploymentDestinationSelectionViewController(self._app_dependencies_provider)
+            self._image_preview = ImagePreviewViewController(
+                self._app_dependencies_provider, can_post_process=False)
+            self._deployment_destination_selection = DeploymentDestinationSelectionViewController(
+                self._app_dependencies_provider)
             self._deployment_destination_selection.delegate = self
-            self._deployment_destination_selection.reset_deployment_destination_selection()
+            self._reset_deployment_destination_selection()
             VerticalBoxLayout([
                 self._image_preview,
                 self._deployment_destination_selection
             ]).set_layout_to_widget(self)
+
+        def _reset_deployment_destination_selection(self):
+            destination_string = self._configuration_manager.configuration.configuration_for_key(self._configuration_key)
+            self._deployment_destination_selection.set_selected_destination_from_string(destination_string)
+            self._deployment_destination_selection.reset_deployment_destination_selection()
 
         def clear_image(self):
             self._image_preview.clear_image()
@@ -59,6 +83,7 @@ class PlayerCardsViewController(RWidget):
         def set_search_config(self, search_config: SearchConfiguration):
             self._custom_dir_search_data_source.search(search_config)
 
+        # MARK: - CustomDirectorySearchDataSourceDelegate
         def ds_completed_search_with_result(self,
                                             ds: CustomDirectorySearchDataSource,
                                             search_configuration: SearchConfiguration,
@@ -67,22 +92,36 @@ class PlayerCardsViewController(RWidget):
             ds.select_card_resource_for_card_selection(0)
 
         def ds_did_retrieve_card_resource_for_card_selection(self,
-                                                            ds: 'CustomDirectorySearchDataSource',
-                                                            local_resource: LocalCardResource) -> None:
-                                                            # found_resource = ds.local_resource_for_index(0)
+                                                             ds: 'CustomDirectorySearchDataSource',
+                                                             local_resource: LocalCardResource) -> None:
             self._image_preview.set_image(local_resource)
 
+        # MARK: - DeploymentDestinationSelectionViewControllerDelegate
         def dds_deployment_destination_selection_changed(self, deployment_card_resource: DeploymentCardResource | None):
-            pass
+            mutable_configuration = self._configuration_manager.mutable_configuration()
+            if deployment_card_resource:
+                mutable_configuration.set_configuration_for_key(self._configuration_key, deployment_card_resource.production_resource.file_name_with_ext)
+            else:
+                mutable_configuration.set_configuration_for_key(self._configuration_key, None)
+            self._configuration_manager.save_configuration(mutable_configuration)
 
-    def __init__(self, app_dependencies_provider: AppDependenciesInternalProviding):
+        def handle_observation_tower_event(self, event: TransmissionProtocol) -> None:
+            if type(event) is ProductionCardResourcesLoadEvent:
+                self._reset_deployment_destination_selection()
+
+    def __init__(self,
+                 app_dependencies_provider: AppDependenciesInternalProviding,
+                 setting_identifier: str):
         super().__init__()
         self._app_dependencies_provider = app_dependencies_provider
+        self._settings_identifier = setting_identifier
         self._setup_view()
 
     def _setup_view(self):
-        self._first_card_preview = PlayerCardsViewController.IndividualPreviewViewController(self._app_dependencies_provider)
-        self._second_card_preview = PlayerCardsViewController.IndividualPreviewViewController(self._app_dependencies_provider)
+        self._first_card_preview = PlayerCardsViewController.IndividualPreviewViewController(self._app_dependencies_provider,
+                                                                                             settings_identifier=f'{self._settings_identifier}_card_1')
+        self._second_card_preview = PlayerCardsViewController.IndividualPreviewViewController(self._app_dependencies_provider,
+                                                                                              settings_identifier=f'{self._settings_identifier}_card_2')
 
         self._image_previews: list[PlayerCardsViewController.IndividualPreviewViewController] = [
             self._first_card_preview,
@@ -115,20 +154,14 @@ class MatchesViewController(RWidget, TransmissionReceiverProtocol):
         super().__init__()
         self._app_dependencies_provider = app_dependencies_provider
         self._data_source_matches_provider = app_dependencies_provider.data_source_matches_provider
-
         app_dependencies_provider.observation_tower.subscribe_multi(
             self, [MatchListUpdatedEvent])
 
         self._setup_view()
-        
 
     @property
     def _data_source_matches(self) -> DataSourceMatchesProtocol:
         return self._data_source_matches_provider.data_source_matches
-
-    @property
-    def _stylesheet(self) -> PlayerStandingsListStyleSheet:
-        return self._app_ui_configuration_manager.configuration.player_standings_list_styles
 
     @property
     def _app_ui_configuration_manager(self) -> AppUIConfigurationManager:
@@ -138,29 +171,35 @@ class MatchesViewController(RWidget, TransmissionReceiverProtocol):
         self._match_list_table = QListWidget()
         self._match_list_table.itemClicked.connect(self.get_selection)
 
-        self._line_edit_tournament_id = LineEditText(placeholder_text="Tournament ID")
+        self._line_edit_tournament_id = LineEditText(
+            placeholder_text="Tournament ID")
 
-        self._player_1_cards_view = PlayerCardsViewController(self._app_dependencies_provider)
-        self._player_2_cards_view = PlayerCardsViewController(self._app_dependencies_provider)
+        self._player_1_cards_view = PlayerCardsViewController(self._app_dependencies_provider,
+                                                              setting_identifier='player_1')
+        self._player_2_cards_view = PlayerCardsViewController(self._app_dependencies_provider,
+                                                              setting_identifier='player_2')
 
         HorizontalBoxLayout([
             VerticalBoxLayout([
                 HorizontalBoxLayout([
                     self._line_edit_tournament_id,
-                    PushButton("Retrieve current round", self._retrieve_current_round),
+                    PushButton("Retrieve current round",
+                               self._retrieve_current_round),
                     RHorizontalExpandingSpacerWidget()
                 ]),
                 self._match_list_table
             ]),
             VerticalBoxLayout([
                 self._player_1_cards_view,
-                self._player_2_cards_view
+                self._player_2_cards_view,
+
             ])
         ]).set_layout_to_widget(self)
         self._sync_ui()
 
     def _retrieve_current_round(self):
-        self._app_dependencies_provider.data_source_matches_provider.data_source_matches.retrieve_matches_list(self._line_edit_tournament_id.text())
+        self._app_dependencies_provider.data_source_matches_provider.data_source_matches.retrieve_matches_list(
+            self._line_edit_tournament_id.text())
 
     def get_selection(self):
         self._player_1_cards_view.clear()

@@ -119,9 +119,8 @@ class CoreDependenciesProvider(CoreDependenciesProviding, CoreDependenciesIntern
                                                                           self._observation_tower,
                                                                           self._external_core_dependencies_provider.data_source_deck_meta_client)
 
-        self._data_source_matches_provider = DataSourceMatchesProvider(self._configuration_manager,
-                                                                          self._observation_tower,
-                                                                          self._external_core_dependencies_provider.data_source_matches_client)
+        self._data_source_matches_provider = DataSourceMatchesProvider(self,
+                                                                       self._external_core_dependencies_provider.data_source_matches_client)
 
         atexit.register(self._cleanup)
 

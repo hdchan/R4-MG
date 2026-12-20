@@ -1,5 +1,7 @@
 
 
+from AppCore.Config import ConfigurationManager
+from AppCore.CoreDependenciesInternalProviding import CoreDependenciesInternalProviding
 from AppCore.Observation.ObservationTower import ObservationTower
 from Libraries.Utilities.GeneralWorker import AsyncWorker
 
@@ -9,13 +11,17 @@ from .Events.MatchListUpdatedEvent import MatchListUpdatedEvent
 
 
 class DataSourceMatches(DataSourceMatchesProtocol):
-    def __init__(self, observation_tower: ObservationTower, matches_client: DataSourceMatchesClientProtocol):
-        self._observation_tower = observation_tower
+    def __init__(self,
+                 core_dependencies_internal_provider: CoreDependenciesInternalProviding,
+                 matches_client: DataSourceMatchesClientProtocol):
+        self._core_dependencies_internal_provider = core_dependencies_internal_provider
+        self._observation_tower = self._core_dependencies_internal_provider.observation_tower
+        
         self._matches_client = matches_client
         self._async_worker = AsyncWorker()
         self._match_list: list[Match] = []
 
-    @property 
+    @property
     def match_list(self) -> list[Match]:
         return self._match_list
 

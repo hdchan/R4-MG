@@ -15,18 +15,11 @@ class DeploymentDestinationSelectionViewController(RComboBox):
     def __init__(self, app_dependencies_provider: AppDependenciesInternalProviding):
         super().__init__()
         self._app_dependencies_provider = app_dependencies_provider
-        self._configuration_manager = app_dependencies_provider.configuration_manager
         self._selected_destination: DeploymentCardResource | None = None
         self.delegate: DeploymentDestinationSelectionViewControllerDelegate | None = None
-        # self._setup_view()
-
     @property
     def _data_source_image_resource_deployer(self) -> DataSourceImageResourceDeployerProtocol:
         return self._app_dependencies_provider.data_source_image_resource_deployer
-
-    @property
-    def _configuration(self) -> Configuration:
-        return self._configuration_manager.configuration
 
     @property
     def _deployment_resources(self) -> list[DeploymentCardResource]:

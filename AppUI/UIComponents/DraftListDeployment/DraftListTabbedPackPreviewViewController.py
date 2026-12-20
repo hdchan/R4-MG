@@ -106,13 +106,13 @@ class DraftListTabbedPackPreviewViewController(RWidget, TransmissionReceiverProt
 
         # self._deployment_destination_selection = RComboBox()
 
-        self._updated_deployment_destination_configuration = DeploymentDestinationSelectionViewController(self._app_dependencies_provider)
-        self._updated_deployment_destination_configuration.delegate = self
+        self._deployment_destination_selection = DeploymentDestinationSelectionViewController(self._app_dependencies_provider)
+        self._deployment_destination_selection.delegate = self
         self._reset_deployment_destination_selection()
 
         self._deployment_destination_configuration = HorizontalBoxLayout([
                 RBoldLabel("Deployment Destination"),
-                self._updated_deployment_destination_configuration,
+                self._deployment_destination_selection,
             ])
 
         VerticalBoxLayout([
@@ -128,8 +128,8 @@ class DraftListTabbedPackPreviewViewController(RWidget, TransmissionReceiverProt
 
     def _reset_deployment_destination_selection(self):
         destination_string = self._configuration.draft_list_add_card_deployment_destination
-        self._updated_deployment_destination_configuration.set_selected_destination_from_string(destination_string)
-        self._updated_deployment_destination_configuration.reset_deployment_destination_selection()
+        self._deployment_destination_selection.set_selected_destination_from_string(destination_string)
+        self._deployment_destination_selection.reset_deployment_destination_selection()
 
     # MARK: - DeploymentDestinationSelectionViewControllerDelegate
     def dds_deployment_destination_selection_changed(self, deployment_card_resource: DeploymentCardResource | None):
