@@ -46,10 +46,12 @@ class PlayerCardsViewController(RWidget):
                      settings_identifier: str):
             super().__init__()
             self._app_dependencies_provider = app_dependencies_provider
+            self._data_source_image_resource_deployer = self._app_dependencies_provider.data_source_image_resource_deployer
             self._custom_dir_search_data_source = self._app_dependencies_provider.new_instance_custom_directory_search_data_source(
                 self)
             self._configuration_manager = self._app_dependencies_provider.configuration_manager
             self._settings_identifier = settings_identifier
+            self._local_resource: LocalCardResource | None = None
             self._setup_view()
 
             app_dependencies_provider.observation_tower.subscribe_multi(
@@ -79,6 +81,13 @@ class PlayerCardsViewController(RWidget):
 
         def clear_image(self):
             self._image_preview.clear_image()
+            self._local_resource = None
+
+        def stage_image(self):
+            if self._local_resource:
+                deployment_resource = self._deployment_destination_selection.selected_destination
+                self._data_source_image_resource_deployer.stage_resource(deployment_resource=deployment_resource, selected_resource=self._local_resource)
+            
 
         def set_search_config(self, search_config: SearchConfiguration):
             self._custom_dir_search_data_source.search(search_config)
@@ -95,6 +104,7 @@ class PlayerCardsViewController(RWidget):
                                                              ds: 'CustomDirectorySearchDataSource',
                                                              local_resource: LocalCardResource) -> None:
             self._image_preview.set_image(local_resource)
+            self._local_resource = local_resource
 
         # MARK: - DeploymentDestinationSelectionViewControllerDelegate
         def dds_deployment_destination_selection_changed(self, deployment_card_resource: DeploymentCardResource | None):
@@ -139,6 +149,10 @@ class PlayerCardsViewController(RWidget):
         for v in self._image_previews:
             v.clear_image()
 
+    def stage(self):
+        for v in self._image_previews:
+            v.stage_image()
+
     def set_search_config(self, searches: list[SearchConfiguration]):
         for i, s in enumerate(searches):
             if i < len(self._image_previews):
@@ -153,6 +167,7 @@ class MatchesViewController(RWidget, TransmissionReceiverProtocol):
                  app_dependencies_provider: AppDependenciesInternalProviding):
         super().__init__()
         self._app_dependencies_provider = app_dependencies_provider
+        self._data_source_image_resource_deployer = self._app_dependencies_provider.data_source_image_resource_deployer
         self._data_source_matches_provider = app_dependencies_provider.data_source_matches_provider
         app_dependencies_provider.observation_tower.subscribe_multi(
             self, [MatchListUpdatedEvent])
@@ -169,7 +184,7 @@ class MatchesViewController(RWidget, TransmissionReceiverProtocol):
 
     def _setup_view(self):
         self._match_list_table = QListWidget()
-        self._match_list_table.itemClicked.connect(self.get_selection)
+        self._match_list_table.itemClicked.connect(self._get_selection)
 
         self._line_edit_tournament_id = LineEditText(
             placeholder_text="Tournament ID")
@@ -192,7 +207,7 @@ class MatchesViewController(RWidget, TransmissionReceiverProtocol):
             VerticalBoxLayout([
                 self._player_1_cards_view,
                 self._player_2_cards_view,
-
+                PushButton("Publish", self._publish)
             ])
         ]).set_layout_to_widget(self)
         self._sync_ui()
@@ -201,7 +216,12 @@ class MatchesViewController(RWidget, TransmissionReceiverProtocol):
         self._app_dependencies_provider.data_source_matches_provider.data_source_matches.retrieve_matches_list(
             self._line_edit_tournament_id.text())
 
-    def get_selection(self):
+    def _publish(self):
+        self._player_1_cards_view.stage()
+        self._player_2_cards_view.stage()
+        self._data_source_image_resource_deployer.publish_staged_resources()
+
+    def _get_selection(self):
         self._player_1_cards_view.clear()
         self._player_2_cards_view.clear()
 

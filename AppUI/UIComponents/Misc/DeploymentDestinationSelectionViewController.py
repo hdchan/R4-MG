@@ -17,6 +17,11 @@ class DeploymentDestinationSelectionViewController(RComboBox):
         self._app_dependencies_provider = app_dependencies_provider
         self._selected_destination: DeploymentCardResource | None = None
         self.delegate: DeploymentDestinationSelectionViewControllerDelegate | None = None
+
+    @property
+    def selected_destination(self) -> DeploymentCardResource | None:
+        return self._selected_destination
+
     @property
     def _data_source_image_resource_deployer(self) -> DataSourceImageResourceDeployerProtocol:
         return self._app_dependencies_provider.data_source_image_resource_deployer
