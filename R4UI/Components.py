@@ -107,6 +107,10 @@ class RComboBox(QComboBox):
     def replace_options(self, options: List[str]):
         self.clear()
         self.add_options(options)
+
+    # prevents scrolling
+    def wheelEvent(self, event):
+        event.ignore()
         
 class RObjectComboBox(QComboBox):
     def __init__(self, options: List[tuple[str, Optional[Any]]] = []):

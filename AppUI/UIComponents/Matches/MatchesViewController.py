@@ -219,6 +219,7 @@ class MatchesViewController(RWidget, TransmissionReceiverProtocol):
             ]),
             VerticalBoxLayout([
                 self._player_1_cards_view,
+                PushButton("Swap player position", self._swap_selection),
                 self._player_2_cards_view,
                 PushButton("Publish", self._publish)
             ])
@@ -234,7 +235,13 @@ class MatchesViewController(RWidget, TransmissionReceiverProtocol):
         self._player_2_cards_view.stage()
         self._data_source_image_resource_deployer.publish_staged_resources()
 
+    def _swap_selection(self):
+        self.__set_selection(reversed=True)
+
     def _get_selection(self):
+        self.__set_selection(reversed=False)
+
+    def __set_selection(self, reversed: bool):
         self._player_1_cards_view.clear()
         self._player_2_cards_view.clear()
 
@@ -242,8 +249,10 @@ class MatchesViewController(RWidget, TransmissionReceiverProtocol):
 
         if len(selected_indexes) > 0:
             index = selected_indexes[0].row()
-            
+
             selected_match_competitors = self._data_source_matches.match_list[index].competitors
+            if reversed:
+                selected_match_competitors.reverse()
             self._player_1_cards_view.set_competitor_detail(selected_match_competitors[0])
 
             if len(selected_match_competitors) > 1:

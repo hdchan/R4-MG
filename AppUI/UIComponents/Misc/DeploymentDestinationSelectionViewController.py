@@ -18,6 +18,10 @@ class DeploymentDestinationSelectionViewController(RComboBox):
         self._selected_destination: DeploymentCardResource | None = None
         self.delegate: DeploymentDestinationSelectionViewControllerDelegate | None = None
 
+    # prevents scrolling
+    def wheelEvent(self, event):
+        event.ignore()
+
     @property
     def selected_destination(self) -> DeploymentCardResource | None:
         return self._selected_destination
