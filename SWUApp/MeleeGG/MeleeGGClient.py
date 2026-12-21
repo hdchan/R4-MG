@@ -6,62 +6,30 @@ from AppCore.DataSource.DeckMeta.DataSourceDeckMetaClientProtocol import (
 from AppCore.DataSource.Matches.DataSourceMatchesClientProtocol import (
     DataSourceMatchesClientProtocol,
 )
-from AppCore.DataSource.Matches.DataSourceMatchesProtocol import Match
+from AppCore.DataSource.Matches.DataSourceMatchesProtocol import Match, Competitor
 from AppCore.Models import SearchConfiguration
 from Libraries.MeleeGGAPI.MeleeGGAPI import MeleeGGAPI
 from SWUApp.Models import SWUCardSearchConfiguration
 from SWUApp.Models.CardType import CardType
 from SWUApp.SWUAppDependenciesProviding import SWUAppDependenciesProviding
 
-
-class MeleeMatch(Match):
+class MeleeCompetitor(Competitor):
     def __init__(self, json):
         self._json = json
 
     @property
-    def table(self) -> str | None:
-        return self._json['TableNumber']
-
-    def __lt__(self, other):
-        if self.table is None:
-            return True
-        return self.table < other.table
-
-    
-
-    @property
-    def match_description(self) -> str:
-        competitors = self._json['Competitors']
-        result = competitors[0]['Team']['Players'][0]['DisplayName']
-        if len(competitors) > 1:
-            comp_2 = competitors[1]['Team']['Players'][0]['DisplayName']
-            result = f"{result} vs {comp_2}"
-        table = '-'
-        if self.table is not None:
-            table = self.table
-        result = f"Table {table}: {result}"
+    def name(self) -> str:
+        result = self._json['Team']['Players'][0]['DisplayName']
         return result
-
+    
     @property
-    def player_1_search_config(self) -> list[SearchConfiguration]:
-        return self._search_config_for_player(0)
-
-    @property
-    def player_2_search_config(self) -> list[SearchConfiguration]:
-        return self._search_config_for_player(1)
-
-    def _search_config_for_player(self, player_number: int):
-        competitors = self._json['Competitors']
-
-        if player_number >= len(competitors):
-            return []
-
-        deck_lists = competitors[player_number]['Decklists']
+    def search_config(self) -> list[SearchConfiguration]:
+        deck_lists = self._json['Decklists']
 
         if len(deck_lists) == 0:
             return []
 
-        decklist_strings = competitors[player_number]['Decklists'][0]['DecklistName'].split(' - ')
+        decklist_strings = self._json['Decklists'][0]['DecklistName'].split(' - ')
         
         leader_strings = decklist_strings[0].split(', ')
         leader = SWUCardSearchConfiguration()
@@ -77,6 +45,35 @@ class MeleeMatch(Match):
             leader,
             base
         ]
+
+class MeleeMatch(Match):
+
+    def __init__(self, json):
+        self._json = json
+        competitors = self._json['Competitors']
+        self._competitors = [MeleeCompetitor(x) for x in competitors]
+
+    @property
+    def table(self) -> str | None:
+        return self._json['TableNumber']
+
+    def __lt__(self, other):
+        if self.table is None:
+            return True
+        return self.table < other.table
+
+    @property
+    def match_description(self) -> str:
+        competitors = ' vs '.join([x.name for x in self._competitors])
+        table = '-'
+        if self.table is not None:
+            table = self.table
+        result = f"Table {table}: {competitors}"
+        return result
+
+    @property
+    def competitors(self) -> list[Competitor]:
+        return self._competitors
 
 class MeleeGGClient(DataSourceDeckMetaClientProtocol, DataSourceMatchesClientProtocol):
     def __init__(self, swu_app_dependencies_provider: SWUAppDependenciesProviding):

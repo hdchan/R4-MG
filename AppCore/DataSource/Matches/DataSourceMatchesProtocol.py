@@ -1,6 +1,15 @@
 
 from AppCore.Models import SearchConfiguration
 
+class Competitor:
+    @property
+    def name(self) -> str:
+        raise Exception
+    
+    @property
+    def search_config(self) -> list[SearchConfiguration]:
+        raise Exception
+
 class Match:
     def __init__(self):
         pass
@@ -13,14 +22,9 @@ class Match:
     def match_description(self) -> str:
         raise Exception
 
-    
     @property
-    def player_1_search_config(self) -> list[SearchConfiguration]:
+    def competitors(self) -> list[Competitor]:
         raise Exception
-
-    @property
-    def player_2_search_config(self) -> list[SearchConfiguration]:
-        return []
 
 class DataSourceMatchesProtocol:
     @property 

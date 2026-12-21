@@ -8,7 +8,7 @@ from AppCore.DataSource.DataSourceCustomDirectorySearch import (
 from AppCore.DataSource.ImageResourceDeployer.Events import (
     ProductionCardResourcesLoadEvent,
 )
-from AppCore.DataSource.Matches import DataSourceMatchesProtocol
+from AppCore.DataSource.Matches import Competitor, DataSourceMatchesProtocol
 from AppCore.DataSource.Matches.Events.MatchListUpdatedEvent import (
     MatchListUpdatedEvent,
 )
@@ -29,6 +29,7 @@ from AppUI.UIComponents.Misc.DeploymentDestinationSelectionViewController import
 )
 from R4UI import (
     HorizontalBoxLayout,
+    Label,
     LineEditText,
     PushButton,
     RHorizontalExpandingSpacerWidget,
@@ -63,6 +64,7 @@ class PlayerCardsViewController(RWidget):
             return f'matches_deployment_{self._settings_identifier}'
 
         def _setup_view(self):
+            self._label = Label()
             self._image_preview = ImagePreviewViewController(
                 self._app_dependencies_provider, can_post_process=False)
             self._deployment_destination_selection = DeploymentDestinationSelectionViewController(
@@ -70,6 +72,7 @@ class PlayerCardsViewController(RWidget):
             self._deployment_destination_selection.delegate = self
             self._reset_deployment_destination_selection()
             VerticalBoxLayout([
+                self._label,
                 self._image_preview,
                 self._deployment_destination_selection
             ]).set_layout_to_widget(self)
@@ -80,16 +83,18 @@ class PlayerCardsViewController(RWidget):
             self._deployment_destination_selection.reset_deployment_destination_selection()
 
         def clear_image(self):
+            self._label.set_text('')
             self._image_preview.clear_image()
             self._local_resource = None
 
         def stage_image(self):
-            if self._local_resource:
-                deployment_resource = self._deployment_destination_selection.selected_destination
+            deployment_resource = self._deployment_destination_selection.selected_destination
+            if deployment_resource and self._local_resource:
                 self._data_source_image_resource_deployer.stage_resource(deployment_resource=deployment_resource, selected_resource=self._local_resource)
             
 
         def set_search_config(self, search_config: SearchConfiguration):
+            self._label.set_text(search_config.card_name)
             self._custom_dir_search_data_source.search(search_config)
 
         # MARK: - CustomDirectorySearchDataSourceDelegate
@@ -128,6 +133,7 @@ class PlayerCardsViewController(RWidget):
         self._setup_view()
 
     def _setup_view(self):
+
         self._first_card_preview = PlayerCardsViewController.IndividualPreviewViewController(self._app_dependencies_provider,
                                                                                              settings_identifier=f'{self._settings_identifier}_card_1')
         self._second_card_preview = PlayerCardsViewController.IndividualPreviewViewController(self._app_dependencies_provider,
@@ -138,9 +144,13 @@ class PlayerCardsViewController(RWidget):
             self._second_card_preview
         ]
 
-        HorizontalBoxLayout([
-            self._first_card_preview,
-            self._second_card_preview
+        self._player_label = Label()
+        VerticalBoxLayout([
+            self._player_label,
+            HorizontalBoxLayout([
+                self._first_card_preview,
+                self._second_card_preview
+            ])
         ]).set_layout_to_widget(self)
 
         self._sync_ui()
@@ -148,15 +158,18 @@ class PlayerCardsViewController(RWidget):
     def clear(self):
         for v in self._image_previews:
             v.clear_image()
+        self._player_label.set_text('')
 
     def stage(self):
         for v in self._image_previews:
             v.stage_image()
 
-    def set_search_config(self, searches: list[SearchConfiguration]):
-        for i, s in enumerate(searches):
+    def set_competitor_detail(self, competitor_detail: Competitor):
+        for i, s in enumerate(competitor_detail.search_config):
             if i < len(self._image_previews):
                 self._image_previews[i].set_search_config(s)
+        
+        self._player_label.set_text(competitor_detail.name)
 
     def _sync_ui(self):
         pass
@@ -229,12 +242,12 @@ class MatchesViewController(RWidget, TransmissionReceiverProtocol):
 
         if len(selected_indexes) > 0:
             index = selected_indexes[0].row()
-            selected_match = self._data_source_matches.match_list[index]
-            player_1_search_config = selected_match.player_1_search_config
-            player_2_search_config = selected_match.player_2_search_config
+            
+            selected_match_competitors = self._data_source_matches.match_list[index].competitors
+            self._player_1_cards_view.set_competitor_detail(selected_match_competitors[0])
 
-            self._player_1_cards_view.set_search_config(player_1_search_config)
-            self._player_2_cards_view.set_search_config(player_2_search_config)
+            if len(selected_match_competitors) > 1:
+                self._player_2_cards_view.set_competitor_detail(selected_match_competitors[1])
 
     def _sync_ui(self):
         self._match_list_table.clear()

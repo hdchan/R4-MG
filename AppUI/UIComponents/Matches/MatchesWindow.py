@@ -12,7 +12,7 @@ class MatchesWindow(AppWindow):
                          central_widget=MatchesViewController(
                              app_dependencies_provider),
                          window_config_identifier="matches",
-                         default_width=400+900,
+                         default_width=400,
                          default_height=900)
         self.configuration_manager = app_dependencies_provider.configuration_manager
         self.asset_provider = app_dependencies_provider.asset_provider
