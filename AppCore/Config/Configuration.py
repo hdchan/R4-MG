@@ -1,14 +1,16 @@
 from enum import Enum
-from typing import Any
+from typing import Any, TypeVar, get_origin, get_args
 
 from PySide6.QtCore import QStandardPaths
-
+from AppCore.Models.Codable import Encodable, Decodable
+T = TypeVar("T")
 """
 1. Add Key
 2. Add to default value
 3. Create getter
 4. Create setter
 """
+
 class Configuration():
     
     APP_NAME = 'R4-MG'
@@ -180,7 +182,10 @@ class Configuration():
     # MARK: - Generic config
     def configuration_for_key(self, key: str) -> Any | None:
         return self._get_with_default_settings(key)
-    
+
+    def configuration_decoded_for_key(self, key: str, cls: Decodable[T]) -> Decodable[T] | None:
+        data = self.configuration_for_key(key=key)
+        return cls.from_json(data)
 
     # MARK: - User settings
     @property
@@ -391,6 +396,9 @@ class Configuration():
 class MutableConfiguration(Configuration):
     def set_configuration_for_key(self, key: str, value: Any):
         self._settings[key] = value
+
+    def set_encodable_configuration_for_key(self, key: str, value: Encodable):
+        self.set_configuration_for_key(key=key, value=value.to_data())
 
     # MARK - User settings
     def set_hide_image_preview(self, value: bool):

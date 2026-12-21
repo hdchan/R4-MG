@@ -27,6 +27,7 @@ from AppUI.UIComponents.Misc.DeploymentDestinationSelectionViewController import
     DeploymentDestinationSelectionViewController,
     DeploymentDestinationSelectionViewControllerDelegate,
 )
+from AppUI.UIComponents.Misc.FileSelectorSettingsViewController import FileSelectorSettingsViewController
 from R4UI import (
     HorizontalBoxLayout,
     Label,
@@ -209,6 +210,7 @@ class MatchesViewController(RWidget, TransmissionReceiverProtocol):
 
         HorizontalBoxLayout([
             VerticalBoxLayout([
+                FileSelectorSettingsViewController(self._app_dependencies_provider, "matches_card_to_custom_asset_mapper_file", "CSV (*.csv)"),
                 HorizontalBoxLayout([
                     self._line_edit_tournament_id,
                     PushButton("Retrieve current round",
