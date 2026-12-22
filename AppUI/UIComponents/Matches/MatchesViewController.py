@@ -27,15 +27,19 @@ from AppUI.UIComponents.Misc.DeploymentDestinationSelectionViewController import
     DeploymentDestinationSelectionViewController,
     DeploymentDestinationSelectionViewControllerDelegate,
 )
-from AppUI.UIComponents.Misc.FileSelectorSettingsViewController import FileSelectorSettingsViewController
+from AppUI.UIComponents.Misc.FileSelectorSettingsViewController import (
+    FileSelectorSettingsViewController,
+)
 from R4UI import (
     HorizontalBoxLayout,
     Label,
     LineEditText,
     PushButton,
     RHorizontalExpandingSpacerWidget,
+    RTabWidget,
     RWidget,
     VerticalBoxLayout,
+    RVerticallyExpandingSpacerWidget
 )
 
 
@@ -57,8 +61,7 @@ class PlayerCardsViewController(RWidget):
             self._setup_view()
 
             app_dependencies_provider.observation_tower.subscribe_multi(
-            self, [MatchListUpdatedEvent])
-
+                self, [MatchListUpdatedEvent])
 
         @property
         def _configuration_key(self) -> str:
@@ -79,8 +82,10 @@ class PlayerCardsViewController(RWidget):
             ]).set_layout_to_widget(self)
 
         def _reset_deployment_destination_selection(self):
-            destination_string = self._configuration_manager.configuration.configuration_for_key(self._configuration_key)
-            self._deployment_destination_selection.set_selected_destination_from_string(destination_string)
+            destination_string = self._configuration_manager.configuration.configuration_for_key(
+                self._configuration_key)
+            self._deployment_destination_selection.set_selected_destination_from_string(
+                destination_string)
             self._deployment_destination_selection.reset_deployment_destination_selection()
 
         def clear_image(self):
@@ -91,8 +96,8 @@ class PlayerCardsViewController(RWidget):
         def stage_image(self):
             deployment_resource = self._deployment_destination_selection.selected_destination
             if deployment_resource and self._local_resource:
-                self._data_source_image_resource_deployer.stage_resource(deployment_resource=deployment_resource, selected_resource=self._local_resource)
-            
+                self._data_source_image_resource_deployer.stage_resource(
+                    deployment_resource=deployment_resource, selected_resource=self._local_resource)
 
         def set_search_config(self, search_config: SearchConfiguration):
             self._label.set_text(search_config.card_name)
@@ -116,10 +121,13 @@ class PlayerCardsViewController(RWidget):
         def dds_deployment_destination_selection_changed(self, deployment_card_resource: DeploymentCardResource | None):
             mutable_configuration = self._configuration_manager.mutable_configuration()
             if deployment_card_resource:
-                mutable_configuration.set_configuration_for_key(self._configuration_key, deployment_card_resource.production_resource.file_name_with_ext)
+                mutable_configuration.set_configuration_for_key(
+                    self._configuration_key, deployment_card_resource.production_resource.file_name_with_ext)
             else:
-                mutable_configuration.set_configuration_for_key(self._configuration_key, None)
-            self._configuration_manager.save_configuration(mutable_configuration)
+                mutable_configuration.set_configuration_for_key(
+                    self._configuration_key, None)
+            self._configuration_manager.save_configuration(
+                mutable_configuration)
 
         def handle_observation_tower_event(self, event: TransmissionProtocol) -> None:
             if type(event) is ProductionCardResourcesLoadEvent:
@@ -169,7 +177,7 @@ class PlayerCardsViewController(RWidget):
         for i, s in enumerate(competitor_detail.search_config):
             if i < len(self._image_previews):
                 self._image_previews[i].set_search_config(s)
-        
+
         self._player_label.set_text(competitor_detail.name)
 
     def _sync_ui(self):
@@ -210,7 +218,6 @@ class MatchesViewController(RWidget, TransmissionReceiverProtocol):
 
         HorizontalBoxLayout([
             VerticalBoxLayout([
-                FileSelectorSettingsViewController(self._app_dependencies_provider, "matches_card_to_custom_asset_mapper_file", "CSV (*.csv)"),
                 HorizontalBoxLayout([
                     self._line_edit_tournament_id,
                     PushButton("Retrieve current round",
@@ -220,11 +227,28 @@ class MatchesViewController(RWidget, TransmissionReceiverProtocol):
                 self._match_list_table
             ]),
             VerticalBoxLayout([
-                self._player_1_cards_view,
-                PushButton("Swap player position", self._swap_selection),
-                self._player_2_cards_view,
-                PushButton("Publish", self._publish)
+                RTabWidget(tabs=[(
+                    VerticalBoxLayout([
+                        self._player_1_cards_view,
+
+                        self._player_2_cards_view,
+                    ]), "match 1")
+                ]),
+                HorizontalBoxLayout([
+                    PushButton("Swap player position",
+                               self._swap_selection),
+                    PushButton("Publish", self._publish)
+
+                ])
+            ]),
+
+
+            VerticalBoxLayout([
+                FileSelectorSettingsViewController(
+                    self._app_dependencies_provider, "matches_card_to_custom_asset_mapper_file", "CSV (*.csv)"),
+                RVerticallyExpandingSpacerWidget()
             ])
+
         ]).set_layout_to_widget(self)
         self._sync_ui()
 
@@ -255,10 +279,12 @@ class MatchesViewController(RWidget, TransmissionReceiverProtocol):
             selected_match_competitors = self._data_source_matches.match_list[index].competitors
             if reversed:
                 selected_match_competitors.reverse()
-            self._player_1_cards_view.set_competitor_detail(selected_match_competitors[0])
+            self._player_1_cards_view.set_competitor_detail(
+                selected_match_competitors[0])
 
             if len(selected_match_competitors) > 1:
-                self._player_2_cards_view.set_competitor_detail(selected_match_competitors[1])
+                self._player_2_cards_view.set_competitor_detail(
+                    selected_match_competitors[1])
 
     def _sync_ui(self):
         self._match_list_table.clear()
