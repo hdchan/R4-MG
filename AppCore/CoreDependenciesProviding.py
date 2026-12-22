@@ -25,7 +25,7 @@ from AppCore.Service import DataSerializer, PlatformServiceProvider
 from AppCore.Service.WebSocket import WebSocketServiceProtocol
 from Libraries.Utilities.StringFormatter import StringFormatter
 from AppCore.DataSource.DeckMeta.DataSourceDeckMetaProtocol import DataSourceDeckMetaProviding
-from AppCore.DataSource.Matches.DataSourceMatchesProtocol import DataSourceMatchesProviding
+from AppCore.DataSource.MatchesResourceDeployment.DataSourceMatchesResourceDeploymentProtocol import DataSourceMatchesResourceDeploymentProviding
 
 class CoreDependenciesProviding:
     @property
@@ -87,7 +87,7 @@ class CoreDependenciesProviding:
         raise Exception
 
     @property
-    def data_source_matches_provider(self) -> DataSourceMatchesProviding:
+    def data_source_matches_provider(self) -> DataSourceMatchesResourceDeploymentProviding:
         raise Exception
 
     @property

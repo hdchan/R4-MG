@@ -10,7 +10,7 @@ from AppCore.DataSource.PlayerStandings.DataSourcePlayerStandingsProtocol import
     DataSourcePlayerStandingsClientProtocol,
 )
 
-from AppCore.DataSource.Matches import DataSourceMatchesClientProtocol
+from AppCore.DataSource.MatchesResourceDeployment import DataSourceMatchesResourceDeploymentClientProtocol
 
 
 class ExternalCoreDependenciesProviding:
@@ -33,5 +33,5 @@ class ExternalCoreDependenciesProviding:
         raise Exception
 
     @property
-    def data_source_matches_client(self) -> DataSourceMatchesClientProtocol:
+    def data_source_matches_client(self) -> DataSourceMatchesResourceDeploymentClientProtocol:
         raise Exception

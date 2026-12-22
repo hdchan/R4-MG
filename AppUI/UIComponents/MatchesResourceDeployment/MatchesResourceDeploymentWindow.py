@@ -2,16 +2,16 @@ from AppUI.AppDependenciesInternalProviding import AppDependenciesInternalProvid
 from AppUI.UIComponents.Base import AppWindow
 from AppUI.UIComponents.Menu.AppMenuBarBuilder import AppMenuBarBuilder
 
-from .MatchesViewController import MatchesViewController
+from .MatchesResourceDeploymentViewController import MatchesViewController
 
 
-class MatchesWindow(AppWindow):
+class MatchesResourceDeploymentWindow(AppWindow):
     def __init__(self,
                  app_dependencies_provider: AppDependenciesInternalProviding):
         super().__init__(app_dependencies_provider=app_dependencies_provider,
                          central_widget=MatchesViewController(
                              app_dependencies_provider),
-                         window_config_identifier="matches",
+                         window_config_identifier="matches_resource_deployment",
                          default_width=400,
                          default_height=900)
         self.configuration_manager = app_dependencies_provider.configuration_manager
@@ -19,5 +19,5 @@ class MatchesWindow(AppWindow):
         self._observation_tower = app_dependencies_provider.observation_tower
         self._router = app_dependencies_provider.router
         self._menu_bar_builder = AppMenuBarBuilder(app_dependencies_provider)
-        self.setWindowTitle("Matches")
+        self.setWindowTitle("Matches Resource Deployment")
         # self._menu_bar_builder.build_image_deployment_menu_bar(self)

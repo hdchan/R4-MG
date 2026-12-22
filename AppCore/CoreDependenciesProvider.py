@@ -16,8 +16,6 @@ from AppCore.DataSource.DeckMeta import (
     DataSourceDeckMetaProvider,
     DataSourceDeckMetaProviding,
 )
-
-from AppCore.DataSource.Matches import DataSourceMatchesProvider, DataSourceMatchesProviding
 from AppCore.DataSource.DraftList import (
     DataSourceDraftListProvider,
     DataSourceDraftListProviding,
@@ -30,6 +28,10 @@ from AppCore.DataSource.ImageResourceDeployer import (
     DataSourceImageResourceDeployerProtocol,
     DataSourceImageResourceDeployerProvider,
     DataSourceRecentPublished,
+)
+from AppCore.DataSource.MatchesResourceDeployment import (
+    DataSourceMatchesResourceDeploymentProvider,
+    DataSourceMatchesResourceDeploymentProviding,
 )
 from AppCore.DataSource.PlayerStandings import (
     DataSourcePlayerStandingsProvider,
@@ -119,8 +121,8 @@ class CoreDependenciesProvider(CoreDependenciesProviding, CoreDependenciesIntern
                                                                           self._observation_tower,
                                                                           self._external_core_dependencies_provider.data_source_deck_meta_client)
 
-        self._data_source_matches_provider = DataSourceMatchesProvider(self,
-                                                                       self._external_core_dependencies_provider.data_source_matches_client)
+        self._data_source_matches_provider = DataSourceMatchesResourceDeploymentProvider(self,
+                                                                                         self._external_core_dependencies_provider.data_source_matches_client)
 
         atexit.register(self._cleanup)
 
@@ -197,7 +199,7 @@ class CoreDependenciesProvider(CoreDependenciesProviding, CoreDependenciesIntern
         return self._data_source_deck_meta_provider
 
     @property
-    def data_source_matches_provider(self) -> DataSourceMatchesProviding:
+    def data_source_matches_provider(self) -> DataSourceMatchesResourceDeploymentProviding:
         return self._data_source_matches_provider
 
     @property

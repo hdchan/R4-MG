@@ -2,7 +2,9 @@
 from AppCore.Models import LocalAssetResource, LocalResourceDraftListWindow
 from AppUI.AppDependenciesProviding import AppDependenciesProviding
 from AppUI.UIComponents.DeckMeta.DeckMetaWindow import DeckMetaWindow
-from AppUI.UIComponents.Matches.MatchesWindow import MatchesWindow
+from AppUI.UIComponents.MatchesResourceDeployment.MatchesResourceDeploymentWindow import (
+    MatchesResourceDeploymentWindow,
+)
 from AppUI.UIComponents.PlayerStandings.PlayerStandingsWindow import (
     PlayerStandingsWindow,
 )
@@ -69,4 +71,4 @@ class ScreenWidgetProvider(ScreenWidgetProviding):
         return DeckMetaWindow(self._app_dependencies_internal_provider)
 
     def matches_window(self) -> RWidget:
-        return MatchesWindow(self._app_dependencies_internal_provider)
+        return MatchesResourceDeploymentWindow(self._app_dependencies_internal_provider)

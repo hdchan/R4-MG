@@ -1,0 +1,83 @@
+
+
+from typing import Any
+
+from AppCore.CoreDependenciesInternalProviding import CoreDependenciesInternalProviding
+from AppCore.Models import DeploymentCardResource
+from Libraries.Utilities.GeneralWorker import AsyncWorker
+
+from .DataSourceMatchesResourceDeploymentClientProtocol import (
+    DataSourceMatchesResourceDeploymentClientProtocol,
+)
+from .DataSourceMatchesResourceDeploymentProtocol import (
+    DataSourceMatchesResourceDeploymentProtocol,
+    Match,
+    MatchDeploymentConfiguration,
+    MatchResourceDeploymentMap,
+    PlayerResourceDeploymentMap,
+)
+from .Events.MatchListUpdatedEvent import MatchListUpdatedEvent
+
+
+class DataSourceMatchesResourceDeployment(DataSourceMatchesResourceDeploymentProtocol):
+
+    match_resource_deployment_configuration_key = "match_resource_deployment_configuration_map"
+
+    def __init__(self,
+                 core_dependencies_internal_provider: CoreDependenciesInternalProviding,
+                 matches_client: DataSourceMatchesResourceDeploymentClientProtocol):
+        self._core_dependencies_internal_provider = core_dependencies_internal_provider
+        self._data_source_image_resource_deployer = self._core_dependencies_internal_provider.data_source_image_resource_deployer
+        self._configuration_manager = self._core_dependencies_internal_provider.configuration_manager
+        self._observation_tower = self._core_dependencies_internal_provider.observation_tower
+
+        self._matches_client = matches_client
+        self._async_worker = AsyncWorker()
+        self._match_list: list[Match] = []
+
+        self._matches_deployment_configuration = MatchDeploymentConfiguration([
+        ])
+
+        loaded_config = self._configuration_manager.configuration.configuration_decoded_for_key(
+            self.match_resource_deployment_configuration_key, MatchDeploymentConfiguration)
+        if loaded_config:
+            self._matches_deployment_configuration = loaded_config
+
+    @property
+    def match_list(self) -> list[Match]:
+        return self._match_list
+
+    def retrieve_matches_list(self, tournament_id: str):
+        def completed_with_result(result: list[Match]):
+            self._match_list = result
+            self._observation_tower.notify(MatchListUpdatedEvent())
+
+        def _runnable_fn():
+            return self._matches_client.matches_list_current(tournament_id)
+
+        self._async_worker.run(_runnable_fn, completed_with_result)
+
+    @property
+    def matches_deployment_configuration(self) -> MatchDeploymentConfiguration:
+        return self._matches_deployment_configuration
+
+    def _deployment_resources_for_player(self, player: PlayerResourceDeploymentMap) -> list[DeploymentCardResource | None]:
+        mapped_resources = [self._data_source_image_resource_deployer.deployment_resource_for_file_name(
+            x) for x in player.deployment_source_file_paths]
+        return mapped_resources
+
+    def deployment_resources_for_match(self, match: MatchResourceDeploymentMap) -> list[list[DeploymentCardResource | None] | None]:
+        mapped_resources = [self._deployment_resources_for_match(
+            x) for x in match.player_resources]
+        return mapped_resources
+
+    def save_configuration(self, deployment_card_resource: DeploymentCardResource | None, index_path: list[int]):
+        mutable_configuration = self._configuration_manager.mutable_configuration()
+        if deployment_card_resource:
+            self._matches_deployment_configuration.match_resources[index_path[0]].player_resources[index_path[1]].deployment_source_file_paths[index_path[2]] = deployment_card_resource.production_resource.file_name_with_ext
+        else:
+            self._matches_deployment_configuration.match_resources[index_path[0]].player_resources[index_path[1]].deployment_source_file_paths[index_path[2]] = None
+
+        mutable_configuration.set_encodable_configuration_for_key(
+            self.match_resource_deployment_configuration_key, self._matches_deployment_configuration)
+        self._configuration_manager.save_configuration(mutable_configuration)

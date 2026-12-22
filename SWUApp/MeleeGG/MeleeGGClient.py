@@ -3,10 +3,10 @@ from typing import Any
 from AppCore.DataSource.DeckMeta.DataSourceDeckMetaClientProtocol import (
     DataSourceDeckMetaClientProtocol,
 )
-from AppCore.DataSource.Matches.DataSourceMatchesClientProtocol import (
-    DataSourceMatchesClientProtocol,
+from AppCore.DataSource.MatchesResourceDeployment.DataSourceMatchesResourceDeploymentClientProtocol import (
+    DataSourceMatchesResourceDeploymentClientProtocol,
 )
-from AppCore.DataSource.Matches.DataSourceMatchesProtocol import Match, Competitor
+from AppCore.DataSource.MatchesResourceDeployment.DataSourceMatchesResourceDeploymentProtocol import Match, Competitor
 from AppCore.Models import SearchConfiguration
 from Libraries.MeleeGGAPI.MeleeGGAPI import MeleeGGAPI
 from SWUApp.Models import SWUCardSearchConfiguration
@@ -75,7 +75,7 @@ class MeleeMatch(Match):
     def competitors(self) -> list[Competitor]:
         return self._competitors
 
-class MeleeGGClient(DataSourceDeckMetaClientProtocol, DataSourceMatchesClientProtocol):
+class MeleeGGClient(DataSourceDeckMetaClientProtocol, DataSourceMatchesResourceDeploymentClientProtocol):
     def __init__(self, swu_app_dependencies_provider: SWUAppDependenciesProviding):
         self._swu_app_dependencies_provider = swu_app_dependencies_provider
         self._api = MeleeGGAPI()
