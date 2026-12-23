@@ -53,7 +53,8 @@ class PlayerCardsViewController(RWidget):
 
     class IndividualPreviewViewController(RWidget,
                                           CustomDirectorySearchDataSourceDelegate,
-                                          DeploymentDestinationSelectionViewControllerDelegate):
+                                          DeploymentDestinationSelectionViewControllerDelegate, 
+                                          TransmissionReceiverProtocol):
         def __init__(self,
                      app_dependencies_provider: AppDependenciesInternalProviding,
                      index_path: [int]):
@@ -196,12 +197,27 @@ class MatchDeploymentViewController(RWidget):
         self._setup_view()
 
     def _setup_view(self):
-        self._player_views = []
+        self._player_views: [PlayerCardsViewController] = []
         for i, p in enumerate(self._match_resource_deployment_map.player_resources):
             self._player_views.append(PlayerCardsViewController(
                 self._app_dependencies_provider, index_path=self._index_path + [i]))
 
         VerticalBoxLayout(self._player_views).set_layout_to_widget(self)
+
+    def clear(self):
+        for v in self._player_views:
+            v.clear()
+
+    def stage(self):
+        for v in self._player_views:
+            v.stage_image()
+
+    # def set_competitor_detail(self, competitor_detail: Competitor):
+    #     for i, s in enumerate(competitor_detail.search_config):
+    #         if i < len(self._image_previews):
+    #             self._image_previews[i].set_search_config(s)
+
+    #     self._player_label.set_text(competitor_detail.name)
 
 
 class MatchesViewController(RWidget, TransmissionReceiverProtocol):
@@ -232,9 +248,12 @@ class MatchesViewController(RWidget, TransmissionReceiverProtocol):
             placeholder_text="Tournament ID")
 
         tabs = []
+        self._matches_views: [MatchDeploymentViewController] = []
         for i, m in enumerate(self._data_source_matches.matches_deployment_configuration.match_resources):
-            tabs.append((MatchDeploymentViewController(
-                self._app_dependencies_provider, index_path=[i]), f'match {i + 1}'))
+            match_view = MatchDeploymentViewController(
+                self._app_dependencies_provider, index_path=[i])
+            self._matches_views.append(match_view)
+            tabs.append((match_view, f'match {i + 1}'))
 
         self._tab_widget = RTabWidget(tabs=tabs)
 
@@ -272,8 +291,8 @@ class MatchesViewController(RWidget, TransmissionReceiverProtocol):
             self._line_edit_tournament_id.text())
 
     def _publish(self):
-        self._player_1_cards_view.stage()
-        self._player_2_cards_view.stage()
+        for v in self._matches_views:
+            v.stage()
         self._data_source_image_resource_deployer.publish_staged_resources()
 
     def _swap_selection(self):
@@ -283,8 +302,8 @@ class MatchesViewController(RWidget, TransmissionReceiverProtocol):
         self.__set_selection(reversed=False)
 
     def __set_selection(self, reversed: bool):
-        self._player_1_cards_view.clear()
-        self._player_2_cards_view.clear()
+        for v in self._matches_views:
+            v.clear()
 
         selected_indexes = self._match_list_table.selectedIndexes()
 

@@ -36,6 +36,7 @@ from R4UI import (
     RMenuListBuilder,
     RWidget,
     VerticalBoxLayout,
+    RTabWidget
 )
 
 from .DraftListTablePackPreviewViewController import (
@@ -91,7 +92,7 @@ class DraftListTabbedPackPreviewViewController(RWidget, TransmissionReceiverProt
         return self._data_source_draft_list_provider.draft_list_data_source
 
     def _setup_view(self):
-        self._tab_widget = QTabWidget()  # TODO: replace with RTabWidget
+        self._tab_widget = RTabWidget()  # TODO: replace with RTabWidget
         tab_bar = self._tab_widget.tabBar()
         if tab_bar is not None:
             tab_bar.setContextMenuPolicy(
