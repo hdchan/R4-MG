@@ -427,6 +427,10 @@ class RTabWidget(RWidget):
         self._widgets: Sequence[QWidget] = []
         self.add_tabs(tabs)
     
+    @property
+    def tab_widget(self) -> QTabWidget:
+        return self._tab_widget
+
     def update_tab_visibility(self, callback: Callable[[int], bool]):
         for i, w in enumerate(self._widgets):
             result = callback(i)

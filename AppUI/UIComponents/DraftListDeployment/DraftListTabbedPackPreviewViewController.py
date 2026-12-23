@@ -1,6 +1,5 @@
 
-from PySide6.QtCore import QPoint, Qt
-from PySide6.QtWidgets import QTabWidget
+from PySide6.QtWidgets import QMenu
 
 from AppCore.Config import Configuration
 from AppCore.DataSource.DraftList import DataSourceDraftListProtocol
@@ -28,6 +27,10 @@ from AppUI.UIComponents.Misc.DeploymentDestinationSelectionViewController import
     DeploymentDestinationSelectionViewController,
     DeploymentDestinationSelectionViewControllerDelegate,
 )
+from AppUI.UIComponents.Misc.DynamicTabWidgetViewController import (
+    DynamicTabWidgetViewController,
+    DynamicTabWidgetViewControllerDelegate,
+)
 from R4UI import (
     HorizontalBoxLayout,
     PushButton,
@@ -36,7 +39,6 @@ from R4UI import (
     RMenuListBuilder,
     RWidget,
     VerticalBoxLayout,
-    RTabWidget
 )
 
 from .DraftListTablePackPreviewViewController import (
@@ -58,7 +60,10 @@ class DraftListTabbedPackPreviewViewControllerDraftListTablePackPreviewViewContr
         return False
 
 
-class DraftListTabbedPackPreviewViewController(RWidget, TransmissionReceiverProtocol, DeploymentDestinationSelectionViewControllerDelegate):
+class DraftListTabbedPackPreviewViewController(RWidget,
+                                               TransmissionReceiverProtocol,
+                                               DeploymentDestinationSelectionViewControllerDelegate,
+                                               DynamicTabWidgetViewControllerDelegate):
     def __init__(self,
                  app_dependencies_provider: AppDependenciesInternalProviding,
                  data_source_local_resource_provider: LocalResourceDataSourceProviding):
@@ -69,7 +74,7 @@ class DraftListTabbedPackPreviewViewController(RWidget, TransmissionReceiverProt
         self._data_source_draft_list_provider = app_dependencies_provider.data_source_draft_list_provider
         self._configuration_manager = app_dependencies_provider.configuration_manager
         self._router = app_dependencies_provider.router
-        self._selected_tab = -1
+        # self._selected_tab = -1
         self._is_publishing = False
         self._setup_view()
 
@@ -92,32 +97,23 @@ class DraftListTabbedPackPreviewViewController(RWidget, TransmissionReceiverProt
         return self._data_source_draft_list_provider.draft_list_data_source
 
     def _setup_view(self):
-        self._tab_widget = RTabWidget()  # TODO: replace with RTabWidget
-        tab_bar = self._tab_widget.tabBar()
-        if tab_bar is not None:
-            tab_bar.setContextMenuPolicy(
-                Qt.ContextMenuPolicy.CustomContextMenu)
-            # TODO: right clicking clicks tab, even if not switched to
-            tab_bar.customContextMenuRequested.connect(self._show_context_menu)
-            # 2025-10-29 21:51:29,570 - CRITICAL - Uncaught exception, application will terminate.
-            # AttributeError: Slot 'RTabWidget::' not found.
-            tab_bar.tabBarClicked.connect(self._tab_clicked)
+        self._dynamic_tab_widget = DynamicTabWidgetViewController()
+        self._dynamic_tab_widget.delegate = self
 
         self._add_card_button = PushButton(None, self._add_resource)
 
-        # self._deployment_destination_selection = RComboBox()
-
-        self._deployment_destination_selection = DeploymentDestinationSelectionViewController(self._app_dependencies_provider)
+        self._deployment_destination_selection = DeploymentDestinationSelectionViewController(
+            self._app_dependencies_provider)
         self._deployment_destination_selection.delegate = self
         self._reset_deployment_destination_selection()
 
         self._deployment_destination_configuration = HorizontalBoxLayout([
-                RBoldLabel("Deployment Destination"),
-                self._deployment_destination_selection,
-            ])
+            RBoldLabel("Deployment Destination"),
+            self._deployment_destination_selection,
+        ])
 
         VerticalBoxLayout([
-            self._tab_widget,
+            self._dynamic_tab_widget,
             self._add_card_button,
             self._deployment_destination_configuration,
         ]).set_layout_to_widget(self)
@@ -129,8 +125,55 @@ class DraftListTabbedPackPreviewViewController(RWidget, TransmissionReceiverProt
 
     def _reset_deployment_destination_selection(self):
         destination_string = self._configuration.draft_list_add_card_deployment_destination
-        self._deployment_destination_selection.set_selected_destination_from_string(destination_string)
+        self._deployment_destination_selection.set_selected_destination_from_string(
+            destination_string)
         self._deployment_destination_selection.reset_deployment_destination_selection()
+
+    # MARK: - DynamicTabWidgetViewControllerDelegate
+    @property
+    def dtw_tab_count(self) -> int:
+        return len(self._data_source_draft_list.draft_packs)
+
+    def dtw_view_controller_for_index(self, index: int) -> RWidget:
+        pack = self._data_source_draft_list.draft_packs[index]
+        view_controller = DraftListTablePackPreviewViewController(self._app_dependencies_provider,
+                                                                  self._data_source_local_resource_provider)
+        delegate = DraftListTabbedPackPreviewViewControllerDraftListTablePackPreviewViewControllerDelegate(
+            pack.pack_identifier)
+        view_controller.delegate = delegate
+        return view_controller
+
+    def dtw_tab_name_for_index(self, index: int) -> str:
+        pack = self._data_source_draft_list.draft_packs[index]
+        return pack.pack_name
+
+    def dtw_tab_add_tapped(self):
+        self._data_source_draft_list.create_new_pack()
+
+    def dtw_tab_context_menu(self, index: int) -> QMenu | None:
+        def _prompt_rename_draft_list_pack(pack_index: int):
+            pack_name, ok = self._router.prompt_text_input(
+                'Rename', 'Enter pack name:')
+            if ok:
+                self._data_source_draft_list.update_pack_name(
+                    pack_index, pack_name)
+
+        def _delete_pack(pack_index: int):
+            if self._router.prompt_accept("Delete Pack?", f"Are you sure you want to delete {self._data_source_draft_list.pack_name(pack_index)}"):
+                self._data_source_draft_list.remove_pack(pack_index)
+
+        return RMenuListBuilder() \
+            .add_separator() \
+            .add_actions([
+                RActionMenuItem(
+                    "Rename", lambda: _prompt_rename_draft_list_pack(index)),
+                RActionMenuItem(
+                    "Move left", lambda: self._data_source_draft_list.swap_pack_positions(index, index - 1)),
+                RActionMenuItem(
+                    "Move right", lambda: self._data_source_draft_list.swap_pack_positions(index, index + 1)),
+                RActionMenuItem(
+                    f"Delete - {self._data_source_draft_list.pack_name(index)}", lambda: _delete_pack(index)),
+            ])
 
     # MARK: - DeploymentDestinationSelectionViewControllerDelegate
     def dds_deployment_destination_selection_changed(self, deployment_card_resource: DeploymentCardResource | None):
@@ -154,7 +197,7 @@ class DraftListTabbedPackPreviewViewController(RWidget, TransmissionReceiverProt
             return
         # print("got through!")
         self._is_publishing = True
-        selected_pack = self._tab_widget.currentIndex()
+        selected_pack = self._dynamic_tab_widget.selected_tab_index
         selected_resource = self._data_source_local_resource_provider.data_source.selected_local_resource
         if selected_resource is not None:
             try:
@@ -163,68 +206,6 @@ class DraftListTabbedPackPreviewViewController(RWidget, TransmissionReceiverProt
             except Exception as error:
                 self._router.show_error(Exception(error))
         self._is_publishing = False
-
-    # MARK: - Tab bar context menu
-    def _tab_clicked(self, index: int):
-        if index >= self._tab_widget.count() - 1:
-            self._data_source_draft_list.create_new_pack()
-        self._selected_tab = index
-
-    def _show_context_menu(self, a0: QPoint):
-        tab_bar = self._tab_widget.tabBar()
-        tab_index = -1
-        if tab_bar is not None:
-            tab_index = tab_bar.tabAt(a0)
-
-        RMenuListBuilder() \
-            .add_separator() \
-            .add_actions([
-                RActionMenuItem(
-                    "Rename", lambda: self._prompt_rename_draft_list_pack(tab_index)),
-                RActionMenuItem(
-                    "Move left", lambda: self._data_source_draft_list.swap_pack_positions(tab_index, tab_index - 1)),
-                RActionMenuItem(
-                    "Move right", lambda: self._data_source_draft_list.swap_pack_positions(tab_index, tab_index + 1)),
-                RActionMenuItem(
-                    f"Delete - {self._data_source_draft_list.pack_name(tab_index)}", lambda: self._delete_pack(tab_index)),
-            ]) \
-            .exec_menu(self._tab_widget.mapToGlobal(a0))
-
-    def _prompt_rename_draft_list_pack(self, pack_index: int):
-        pack_name, ok = self._router.prompt_text_input(
-            'Rename', 'Enter pack name:')
-        if ok:
-            self._data_source_draft_list.update_pack_name(
-                pack_index, pack_name)
-
-    def _delete_pack(self, pack_index: int):
-        if self._router.prompt_accept("Delete Pack?", f"Are you sure you want to delete {self._data_source_draft_list.pack_name(pack_index)}"):
-            self._data_source_draft_list.remove_pack(pack_index)
-
-    def _clear_tabs(self):
-        while self._tab_widget.count() > 0:
-            # properly clear tabs to remove references from observation tower
-            widget_to_delete = self._tab_widget.widget(
-                0)  # Get the widget of the first tab
-            self._tab_widget.removeTab(0)  # Remove the tab
-            if widget_to_delete is not None:
-                widget_to_delete.deleteLater()  # Schedule deletion of the widget
-
-    def _sync_draft_list(self):
-        self._clear_tabs()
-        for pack in self._data_source_draft_list.draft_packs:
-
-            view_controller = DraftListTablePackPreviewViewController(self._app_dependencies_provider,
-                                                                      self._data_source_local_resource_provider)
-            delegate = DraftListTabbedPackPreviewViewControllerDraftListTablePackPreviewViewControllerDelegate(
-                pack.pack_identifier)
-            view_controller.delegate = delegate
-            self._tab_widget.addTab(view_controller, pack.pack_name)
-        self._tab_widget.addTab(RWidget(), "+")
-        if self._selected_tab >= len(self._data_source_draft_list.pack_names):
-            self._tab_widget.setCurrentIndex(self._selected_tab - 1)
-        else:
-            self._tab_widget.setCurrentIndex(self._selected_tab)
 
     def _sync_button(self):
         add_card_mode = self._configuration.draft_list_add_card_mode
@@ -248,10 +229,12 @@ class DraftListTabbedPackPreviewViewController(RWidget, TransmissionReceiverProt
                 selected_resource is not None and selected_resource.is_ready and not self._is_publishing)
 
     def _sync_ui(self):
-        self._sync_draft_list()
+        # self._sync_draft_list()
+        self._dynamic_tab_widget.reload()
         self._sync_button()
 
-        self._deployment_destination_configuration.setVisible(self._websocket_service.state != WebSocketServiceStatus.IS_CLIENT)
+        self._deployment_destination_configuration.setVisible(
+            self._websocket_service.state != WebSocketServiceStatus.IS_CLIENT)
 
     # MARK: - TransmissionReceiverProtocol
     def handle_observation_tower_event(self, event: TransmissionProtocol) -> None:
@@ -266,5 +249,3 @@ class DraftListTabbedPackPreviewViewController(RWidget, TransmissionReceiverProt
             self._sync_ui()
         if type(event) is ProductionCardResourcesLoadEvent:
             self._reset_deployment_destination_selection()
-
-
