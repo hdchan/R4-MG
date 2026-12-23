@@ -64,7 +64,7 @@ class PlayerCardsViewController(RWidget):
                      index_path: [int]):
             super().__init__()
             self._app_dependencies_provider = app_dependencies_provider
-            self._data_source_matches_provider = app_dependencies_provider.data_source_matches_provider
+            self._data_source_matches_resource_deployment_provider = app_dependencies_provider.data_source_matches_provider
             
             self._index_path = index_path
             
@@ -95,7 +95,7 @@ class PlayerCardsViewController(RWidget):
 
         @property
         def _deployment_source_file_path(self) -> str | None:
-            result = self._data_source_matches_provider.data_source_matches.matches_deployment_configuration.match_resources[
+            result = self._data_source_matches_resource_deployment_provider.data_source_matches.matches_deployment_configuration.match_resources[
                 self._index_path[-3]].player_resources[self._index_path[-2]].deployment_source_file_paths[self._index_path[-1]]
             return result
 
@@ -136,7 +136,7 @@ class PlayerCardsViewController(RWidget):
 
         # MARK: - DeploymentDestinationSelectionViewControllerDelegate
         def dds_deployment_destination_selection_changed(self, deployment_card_resource: DeploymentCardResource | None):
-            self._data_source_matches_provider = self._app_dependencies_provider.data_source_matches_provider.data_source_matches.save_configuration(deployment_card_resource=deployment_card_resource, index_path=self._index_path)
+            self._data_source_matches_resource_deployment_provider = self._app_dependencies_provider.data_source_matches_provider.data_source_matches.save_configuration(deployment_card_resource=deployment_card_resource, index_path=self._index_path)
 
         def handle_observation_tower_event(self, event: TransmissionProtocol) -> None:
             if type(event) is ProductionCardResourcesLoadEvent:
@@ -147,8 +147,8 @@ class PlayerCardsViewController(RWidget):
                  index_path: [int]):
         super().__init__()
         self._app_dependencies_provider = app_dependencies_provider
-        self._data_source_matches_provider = app_dependencies_provider.data_source_matches_provider
-        self._player_resource_deployment_map = self._data_source_matches_provider.data_source_matches.matches_deployment_configuration.match_resources[
+        self._data_source_matches_resource_deployment_provider = app_dependencies_provider.data_source_matches_provider
+        self._player_resource_deployment_map = self._data_source_matches_resource_deployment_provider.data_source_matches.matches_deployment_configuration.match_resources[
             index_path[-2]].player_resources[-1]
         self._index_path = index_path
         self._setup_view()
@@ -194,8 +194,8 @@ class MatchDeploymentViewController(RWidget):
                  index_path: [int]):
         super().__init__()
         self._app_dependencies_provider = app_dependencies_provider
-        self._data_source_matches_provider = app_dependencies_provider.data_source_matches_provider
-        self._match_resource_deployment_map = self._data_source_matches_provider.data_source_matches.matches_deployment_configuration.match_resources[
+        self._data_source_matches_resource_deployment_provider = app_dependencies_provider.data_source_matches_provider
+        self._match_resource_deployment_map = self._data_source_matches_resource_deployment_provider.data_source_matches.matches_deployment_configuration.match_resources[
             index_path[-1]]
         self._index_path = index_path
         self._setup_view()
@@ -230,15 +230,15 @@ class MatchesViewController(RWidget, EditableTabWidgetViewControllerDelegate, Tr
         super().__init__()
         self._app_dependencies_provider = app_dependencies_provider
         self._data_source_image_resource_deployer = self._app_dependencies_provider.data_source_image_resource_deployer
-        self._data_source_matches_provider = app_dependencies_provider.data_source_matches_provider
+        self._data_source_matches_resource_deployment_provider = app_dependencies_provider.data_source_matches_provider
         app_dependencies_provider.observation_tower.subscribe_multi(
             self, [MatchListUpdatedEvent])
 
         self._setup_view()
 
     @property
-    def _data_source_matches(self) -> DataSourceMatchesResourceDeploymentProtocol:
-        return self._data_source_matches_provider.data_source_matches
+    def _data_source_matches_resource_deployment(self) -> DataSourceMatchesResourceDeploymentProtocol:
+        return self._data_source_matches_resource_deployment_provider.data_source_matches
 
     @property
     def _app_ui_configuration_manager(self) -> AppUIConfigurationManager:
@@ -308,7 +308,7 @@ class MatchesViewController(RWidget, EditableTabWidgetViewControllerDelegate, Tr
         if len(selected_indexes) > 0:
             index = selected_indexes[0].row()
 
-            selected_match_competitors = self._data_source_matches.match_list[index].competitors
+            selected_match_competitors = self._data_source_matches_resource_deployment.match_list[index].competitors
             if reversed:
                 selected_match_competitors.reverse()
             self._player_1_cards_view.set_competitor_detail(
@@ -321,7 +321,7 @@ class MatchesViewController(RWidget, EditableTabWidgetViewControllerDelegate, Tr
     # MARK: - EditableTabWidgetViewControllerDelegate
     @property
     def dtw_tab_count(self) -> int:
-        return len(self._data_source_matches.matches_deployment_configuration.match_resources)
+        return len(self._data_source_matches_resource_deployment.matches_deployment_configuration.match_resources)
 
     def dtw_view_controller_for_index(self, index: int) -> RWidget:
         match_view = MatchDeploymentViewController(
@@ -335,7 +335,7 @@ class MatchesViewController(RWidget, EditableTabWidgetViewControllerDelegate, Tr
         return
 
     def dtw_tab_add_tapped(self):
-        return
+        self._data_source_matches_resource_deployment.add_new_match_configuration()
 
 
     def _sync_ui(self):
@@ -344,7 +344,7 @@ class MatchesViewController(RWidget, EditableTabWidgetViewControllerDelegate, Tr
 
     def _sync_match_list(self):
         self._match_list_table.clear()
-        matches = self._data_source_matches.match_list
+        matches = self._data_source_matches_resource_deployment.match_list
         for m in matches:
             item = QListWidgetItem(m.match_description)
             self._match_list_table.addItem(item)

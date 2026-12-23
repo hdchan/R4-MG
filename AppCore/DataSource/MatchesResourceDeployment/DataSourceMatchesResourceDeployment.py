@@ -71,6 +71,18 @@ class DataSourceMatchesResourceDeployment(DataSourceMatchesResourceDeploymentPro
             x) for x in match.player_resources]
         return mapped_resources
 
+    def add_new_match_configuration(self):
+        # 1v1 two cards
+        match_deployment_map = MatchResourceDeploymentMap([
+            PlayerResourceDeploymentMap([None, None]),
+            PlayerResourceDeploymentMap([None, None])
+        ])
+        self._matches_deployment_configuration.add_match_deployment_map(match_deployment_map)
+        mutable_configuration = self._configuration_manager.mutable_configuration()
+        mutable_configuration.set_encodable_configuration_for_key(
+            self.match_resource_deployment_configuration_key, self._matches_deployment_configuration)
+        self._configuration_manager.save_configuration(mutable_configuration)
+
     def save_configuration(self, deployment_card_resource: DeploymentCardResource | None, index_path: list[int]):
         mutable_configuration = self._configuration_manager.mutable_configuration()
         if deployment_card_resource:

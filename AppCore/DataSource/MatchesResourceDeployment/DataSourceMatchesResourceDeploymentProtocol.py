@@ -35,7 +35,7 @@ class PlayerResourceDeploymentMap(Codable):
     class Keys:
         DEPLOYMENT_SOURCE_FILE_PATHS = 'deployment_source_file_paths'
 
-    def __init__(self, deployment_source_file_paths: list[str]):
+    def __init__(self, deployment_source_file_paths: list[str | None]):
         self._deployment_source_file_paths = deployment_source_file_paths
 
     def to_data(self) -> dict[str, Any]:
@@ -49,7 +49,7 @@ class PlayerResourceDeploymentMap(Codable):
         return cls(deployment_source_file_paths=deployment_source_file_paths)
 
     @property
-    def deployment_source_file_paths(self) -> list[str]:
+    def deployment_source_file_paths(self) -> list[str | None]:
         return self._deployment_source_file_paths
 
 
@@ -58,8 +58,8 @@ class MatchResourceDeploymentMap(Codable):
         MATCH_RESOURCE_NAME = 'match_resource_name'
         PLAYER_RESOURCES = 'player_resources'
 
-    def __init__(self, match_resource_name: str, player_resources: list[PlayerResourceDeploymentMap]):
-        self._match_resource_name = match_resource_name
+    def __init__(self, player_resources: list[PlayerResourceDeploymentMap]):
+        # self._match_resource_name = match_resource_name
         self._player_resources = player_resources
 
     def to_data(self) -> dict[str, Any]:
@@ -75,7 +75,7 @@ class MatchResourceDeploymentMap(Codable):
         player_resources_json = json[MatchResourceDeploymentMap.Keys.PLAYER_RESOURCES]
         player_resources = [PlayerResourceDeploymentMap.from_json(
             x) for x in player_resources_json]
-        return cls(match_resource_name='match_resource_name',
+        return cls(
                    player_resources=player_resources)
 
     @property
@@ -103,7 +103,6 @@ class MatchDeploymentConfiguration(Codable):
 
     @classmethod
     def from_json(cls, json: dict[str, Any]):
-
         match_resources_json = json[MatchDeploymentConfiguration.Keys.MATCH_RESOURCES]
         match_resources = [MatchResourceDeploymentMap.from_json(
             x) for x in match_resources_json]
@@ -112,6 +111,9 @@ class MatchDeploymentConfiguration(Codable):
     @property
     def match_resources(self) -> list[MatchResourceDeploymentMap]:
         return self._match_resources
+
+    def add_match_deployment_map(self, match_deployment_map: MatchResourceDeploymentMap):
+        self._match_resources.append(match_deployment_map)
 
 
 class DataSourceMatchesResourceDeploymentProtocol:
@@ -127,6 +129,9 @@ class DataSourceMatchesResourceDeploymentProtocol:
         return []
 
     def retrieve_matches_list(self, tournament_id: str):
+        raise Exception
+
+    def add_new_match_configuration(self):
         raise Exception
 
     def save_configuration(self, deployment_card_resource: DeploymentCardResource | None, index_path: list[int]):
