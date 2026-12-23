@@ -33,6 +33,10 @@ from AppUI.UIComponents.Misc.DeploymentDestinationSelectionViewController import
     DeploymentDestinationSelectionViewController,
     DeploymentDestinationSelectionViewControllerDelegate,
 )
+from AppUI.UIComponents.Misc.EditableTabWidgetViewController import (
+    EditableTabWidgetViewController,
+    EditableTabWidgetViewControllerDelegate,
+)
 from AppUI.UIComponents.Misc.FileSelectorSettingsViewController import (
     FileSelectorSettingsViewController,
 )
@@ -220,7 +224,7 @@ class MatchDeploymentViewController(RWidget):
     #     self._player_label.set_text(competitor_detail.name)
 
 
-class MatchesViewController(RWidget, TransmissionReceiverProtocol):
+class MatchesViewController(RWidget, EditableTabWidgetViewControllerDelegate, TransmissionReceiverProtocol):
     def __init__(self,
                  app_dependencies_provider: AppDependenciesInternalProviding):
         super().__init__()
@@ -247,15 +251,8 @@ class MatchesViewController(RWidget, TransmissionReceiverProtocol):
         self._line_edit_tournament_id = LineEditText(
             placeholder_text="Tournament ID")
 
-        tabs = []
-        self._matches_views: [MatchDeploymentViewController] = []
-        for i, m in enumerate(self._data_source_matches.matches_deployment_configuration.match_resources):
-            match_view = MatchDeploymentViewController(
-                self._app_dependencies_provider, index_path=[i])
-            self._matches_views.append(match_view)
-            tabs.append((match_view, f'match {i + 1}'))
-
-        self._tab_widget = RTabWidget(tabs=tabs)
+        self._editable_tab_widget = EditableTabWidgetViewController()
+        self._editable_tab_widget.delegate = self
 
         HorizontalBoxLayout([
             VerticalBoxLayout([
@@ -268,7 +265,8 @@ class MatchesViewController(RWidget, TransmissionReceiverProtocol):
                 self._match_list_table
             ]),
             VerticalBoxLayout([
-                self._tab_widget,
+                # self._tab_widget,
+                self._editable_tab_widget,
                 HorizontalBoxLayout([
                     PushButton("Swap player position",
                                self._swap_selection),
@@ -320,7 +318,31 @@ class MatchesViewController(RWidget, TransmissionReceiverProtocol):
                 self._player_2_cards_view.set_competitor_detail(
                     selected_match_competitors[1])
 
+    # MARK: - EditableTabWidgetViewControllerDelegate
+    @property
+    def dtw_tab_count(self) -> int:
+        return len(self._data_source_matches.matches_deployment_configuration.match_resources)
+
+    def dtw_view_controller_for_index(self, index: int) -> RWidget:
+        match_view = MatchDeploymentViewController(
+                self._app_dependencies_provider, index_path=[index])
+        return match_view
+
+    def dtw_tab_name_for_index(self, index: int) -> str:
+        return f"Match {index + 1}"
+
+    def dtw_tab_at_index_tapped(self, index: int):
+        return
+
+    def dtw_tab_add_tapped(self):
+        return
+
+
     def _sync_ui(self):
+        self._sync_match_list()
+        self._editable_tab_widget.reload()
+
+    def _sync_match_list(self):
         self._match_list_table.clear()
         matches = self._data_source_matches.match_list
         for m in matches:

@@ -1,4 +1,4 @@
-from AppCore.Config import Configuration
+
 from AppCore.DataSource.ImageResourceDeployer.DataSourceImageResourceDeployerProtocol import (
     DataSourceImageResourceDeployerProtocol,
 )
@@ -46,8 +46,7 @@ class DeploymentDestinationSelectionViewController(RComboBox):
     def reset_deployment_destination_selection(self):
         try:
             # we need to specify what we want to disconnect, otherwise it won't disconnect
-            self.currentIndexChanged.disconnect(
-                self._deployment_destination_selection_changed)
+            self.currentIndexChanged.disconnect(self._deployment_destination_selection_changed)
         except Exception:
             pass
 

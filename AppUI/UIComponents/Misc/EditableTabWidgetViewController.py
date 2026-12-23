@@ -4,7 +4,7 @@ from PySide6.QtWidgets import QMenu
 from R4UI import RTabWidget, RWidget
 
 
-class DynamicTabWidgetViewControllerDelegate:
+class EditableTabWidgetViewControllerDelegate:
     @property
     def dtw_tab_count(self) -> int:
         raise Exception
@@ -25,11 +25,11 @@ class DynamicTabWidgetViewControllerDelegate:
         return
 
 
-class DynamicTabWidgetViewController(RTabWidget):
+class EditableTabWidgetViewController(RTabWidget):
     def __init__(self):
         super().__init__()
         self._selected_tab = -1
-        self.delegate: DynamicTabWidgetViewControllerDelegate | None = None
+        self.delegate: EditableTabWidgetViewControllerDelegate | None = None
 
         self._setup_view()
 

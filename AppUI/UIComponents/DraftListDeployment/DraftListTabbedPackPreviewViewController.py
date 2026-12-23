@@ -27,9 +27,9 @@ from AppUI.UIComponents.Misc.DeploymentDestinationSelectionViewController import
     DeploymentDestinationSelectionViewController,
     DeploymentDestinationSelectionViewControllerDelegate,
 )
-from AppUI.UIComponents.Misc.DynamicTabWidgetViewController import (
-    DynamicTabWidgetViewController,
-    DynamicTabWidgetViewControllerDelegate,
+from AppUI.UIComponents.Misc.EditableTabWidgetViewController import (
+    EditableTabWidgetViewController,
+    EditableTabWidgetViewControllerDelegate,
 )
 from R4UI import (
     HorizontalBoxLayout,
@@ -63,7 +63,7 @@ class DraftListTabbedPackPreviewViewControllerDraftListTablePackPreviewViewContr
 class DraftListTabbedPackPreviewViewController(RWidget,
                                                TransmissionReceiverProtocol,
                                                DeploymentDestinationSelectionViewControllerDelegate,
-                                               DynamicTabWidgetViewControllerDelegate):
+                                               EditableTabWidgetViewControllerDelegate):
     def __init__(self,
                  app_dependencies_provider: AppDependenciesInternalProviding,
                  data_source_local_resource_provider: LocalResourceDataSourceProviding):
@@ -97,7 +97,7 @@ class DraftListTabbedPackPreviewViewController(RWidget,
         return self._data_source_draft_list_provider.draft_list_data_source
 
     def _setup_view(self):
-        self._dynamic_tab_widget = DynamicTabWidgetViewController()
+        self._dynamic_tab_widget = EditableTabWidgetViewController()
         self._dynamic_tab_widget.delegate = self
 
         self._add_card_button = PushButton(None, self._add_resource)
@@ -129,7 +129,7 @@ class DraftListTabbedPackPreviewViewController(RWidget,
             destination_string)
         self._deployment_destination_selection.reset_deployment_destination_selection()
 
-    # MARK: - DynamicTabWidgetViewControllerDelegate
+    # MARK: - EditableTabWidgetViewControllerDelegate
     @property
     def dtw_tab_count(self) -> int:
         return len(self._data_source_draft_list.draft_packs)
