@@ -121,13 +121,9 @@ class MatchDeploymentConfiguration(Codable):
 
 
 class DataSourceMatchesResourceDeploymentProtocol:
-    def deployment_string_for_index_path(self, index_path: list[int]) -> str | None:
-        raise NotImplementedError
-    
-    def deployment_resource_for_index_path(self, index_path: list[int]) -> DeploymentCardResource | None:
-        raise NotImplementedError
 
-    def stage_match_resource(self, match_resource: Match, index: int):
+    @property
+    def match_to_custom_asset_map_file_key(self) -> str:
         raise NotImplementedError
 
     @property
@@ -135,6 +131,15 @@ class DataSourceMatchesResourceDeploymentProtocol:
         return []
 
     def retrieve_matches_list(self, tournament_id: str):
+        raise NotImplementedError
+
+    def deployment_string_for_index_path(self, index_path: list[int]) -> str | None:
+        raise NotImplementedError
+    
+    def deployment_resource_for_index_path(self, index_path: list[int]) -> DeploymentCardResource | None:
+        raise NotImplementedError
+
+    def stage_match_resource(self, match_resource: Match, index: int):
         raise NotImplementedError
 
     def add_new_match_configuration(self):

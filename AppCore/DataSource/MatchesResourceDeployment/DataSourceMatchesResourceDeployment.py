@@ -21,7 +21,9 @@ from .Events.MatchListUpdatedEvent import MatchListUpdatedEvent
 
 class DataSourceMatchesResourceDeployment(DataSourceMatchesResourceDeploymentProtocol):
 
-    match_resource_deployment_configuration_key = "match_resource_deployment_configuration_map"
+    class Keys:
+        MATCH_TO_CUSTOM_ASSET_MAP_FILE_KEY = 'matches_card_to_custom_asset_mapper_file'
+        MATCH_RESOURCE_DEPLOYMENT_CONFIGURATION_KEY = 'match_resource_deployment_configuration_map'
 
     def __init__(self,
                  core_dependencies_internal_provider: CoreDependenciesInternalProviding,
@@ -38,9 +40,13 @@ class DataSourceMatchesResourceDeployment(DataSourceMatchesResourceDeploymentPro
         self._matches_deployment_configuration = MatchDeploymentConfiguration([])
 
         loaded_config = self._configuration_manager.configuration.configuration_decoded_for_key(
-            self.match_resource_deployment_configuration_key, MatchDeploymentConfiguration)
+            self.Keys.MATCH_RESOURCE_DEPLOYMENT_CONFIGURATION_KEY, MatchDeploymentConfiguration)
         if loaded_config:
             self._matches_deployment_configuration = loaded_config
+
+    @property
+    def match_to_custom_asset_map_file_key(self) -> str:
+        return self.Keys.MATCH_TO_CUSTOM_ASSET_MAP_FILE_KEY
 
     @property
     def match_list(self) -> list[Match]:
@@ -106,25 +112,31 @@ class DataSourceMatchesResourceDeployment(DataSourceMatchesResourceDeploymentPro
             PlayerResourceDeploymentMap([None, None])
         ])
         self._matches_deployment_configuration.add_match_deployment_map(match_deployment_map)
-        mutable_configuration = self._configuration_manager.mutable_configuration()
-        mutable_configuration.set_encodable_configuration_for_key(
-            self.match_resource_deployment_configuration_key, self._matches_deployment_configuration)
-        self._configuration_manager.save_configuration(mutable_configuration)
+        self._save_modified_match_configuration()
 
     def delete_match_configuration(self, index: int):
         self._matches_deployment_configuration.delete_match_deployment_map(index)
-        mutable_configuration = self._configuration_manager.mutable_configuration()
-        mutable_configuration.set_encodable_configuration_for_key(
-            self.match_resource_deployment_configuration_key, self._matches_deployment_configuration)
-        self._configuration_manager.save_configuration(mutable_configuration)
-
+        self._save_modified_match_configuration()
+        
     def save_deployment_configuration(self, deployment_card_resource: DeploymentCardResource | None, index_path: list[int]):
-        mutable_configuration = self._configuration_manager.mutable_configuration()
-        if deployment_card_resource:
-            self._matches_deployment_configuration.match_resources[index_path[0]].player_resources[index_path[1]].deployment_source_file_paths[index_path[2]] = deployment_card_resource.production_resource.file_name_with_ext
-        else:
-            self._matches_deployment_configuration.match_resources[index_path[0]].player_resources[index_path[1]].deployment_source_file_paths[index_path[2]] = None
+        if len(index_path) < 3:
+            return
 
+        match_config_index = index_path[0]
+        player_config_index = index_path[1]
+        card_resource_config_index = index_path[2]
+
+        new_value: str | None = None
+
+        if deployment_card_resource:
+            new_value = deployment_card_resource.production_resource.file_name_with_ext
+            
+        self._matches_deployment_configuration.match_resources[match_config_index].player_resources[player_config_index].deployment_source_file_paths[card_resource_config_index] = new_value
+
+        self._save_modified_match_configuration()
+
+    def _save_modified_match_configuration(self):
+        mutable_configuration = self._configuration_manager.mutable_configuration()
         mutable_configuration.set_encodable_configuration_for_key(
-            self.match_resource_deployment_configuration_key, self._matches_deployment_configuration)
+            self.Keys.MATCH_RESOURCE_DEPLOYMENT_CONFIGURATION_KEY, self._matches_deployment_configuration)
         self._configuration_manager.save_configuration(mutable_configuration)
