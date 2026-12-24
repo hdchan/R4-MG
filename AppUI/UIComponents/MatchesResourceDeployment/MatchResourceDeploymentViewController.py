@@ -61,12 +61,12 @@ class DeploymentImagePreviewViewController(RWidget,
         self._sync_ui()
 
     @property
-    def _data_source_matches(self) -> DataSourceMatchesResourceDeploymentProtocol:
+    def _data_source_matches_resource_deployment(self) -> DataSourceMatchesResourceDeploymentProtocol:
         return self._data_source_matches_resource_deployment_provider.data_source_matches
 
     @property
     def _deployment_source_file_path(self) -> str | None:
-        return self._data_source_matches.deployment_string_for_index_path(self._index_path)
+        return self._data_source_matches_resource_deployment.deployment_string_for_index_path(self._index_path)
 
     def _reset_deployment_destination_selection(self):
         destination_string = self._deployment_source_file_path
@@ -75,7 +75,7 @@ class DeploymentImagePreviewViewController(RWidget,
         self._deployment_destination_selection.reset_deployment_destination_selection()
 
     def _sync_image_preview(self):
-        deployment_resource = self._data_source_matches.deployment_resource_for_index_path(
+        deployment_resource = self._data_source_matches_resource_deployment.deployment_resource_for_index_path(
             self._index_path)
         if deployment_resource is None:
             return
@@ -91,8 +91,9 @@ class DeploymentImagePreviewViewController(RWidget,
 
     # MARK: - DeploymentDestinationSelectionViewControllerDelegate
     def dds_deployment_destination_selection_changed(self, deployment_card_resource: DeploymentCardResource | None):
-        self._data_source_matches.save_deployment_configuration(
+        self._data_source_matches_resource_deployment.save_deployment_configuration(
             deployment_card_resource=deployment_card_resource, index_path=self._index_path)
+        self._data_source_matches_resource_deployment.reload_custom_asset_map_file()
         self._sync_ui()
 
     def handle_observation_tower_event(self, event: TransmissionProtocol) -> None:

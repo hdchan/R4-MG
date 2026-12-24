@@ -18,8 +18,6 @@ class DataSourcePlayerStandingsClient(DataSourcePlayerStandingsClientProtocol):
         if folder_dir_path is None:
             return []
 
-        # TODO: needs to be able to pick alt file names
-        # TODO: needs dynamic top N
         try:
             file_list = list(filter(lambda x: x.startswith('standings-export') and x.endswith('.csv'), os.listdir(folder_dir_path)))
             if len(file_list) == 0:

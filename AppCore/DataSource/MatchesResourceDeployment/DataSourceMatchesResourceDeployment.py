@@ -1,6 +1,7 @@
 
 
-from typing import Any
+import csv
+from pathlib import Path
 
 from AppCore.CoreDependenciesInternalProviding import CoreDependenciesInternalProviding
 from AppCore.Models import DeploymentCardResource
@@ -17,7 +18,10 @@ from .DataSourceMatchesResourceDeploymentProtocol import (
     PlayerResourceDeploymentMap,
 )
 from .Events.MatchListUpdatedEvent import MatchListUpdatedEvent
-
+from AppCore.DataSource.DataSourceCustomDirectorySearch import (
+    CustomDirectorySearchDataSource,
+    CustomDirectorySearchDataSourceDelegate,
+)
 
 class DataSourceMatchesResourceDeployment(DataSourceMatchesResourceDeploymentProtocol):
 
@@ -32,21 +36,39 @@ class DataSourceMatchesResourceDeployment(DataSourceMatchesResourceDeploymentPro
         self._data_source_image_resource_deployer = self._core_dependencies_internal_provider.data_source_image_resource_deployer
         self._configuration_manager = self._core_dependencies_internal_provider.configuration_manager
         self._observation_tower = self._core_dependencies_internal_provider.observation_tower
-
         self._matches_client = matches_client
+        self._data_source_custom_directory_search = CustomDirectorySearchDataSource(core_dependencies_internal_provider)
         self._async_worker = AsyncWorker()
+
         self._match_list: list[Match] = []
+        self._load_match_deployment_config()
+        self._load_match_to_custom_asset_mapper()
 
+    def _load_match_deployment_config(self):
         self._matches_deployment_configuration = MatchDeploymentConfiguration([])
-
-        loaded_config = self._configuration_manager.configuration.configuration_decoded_for_key(
+        loaded_match_resource_deployment_config = self._configuration_manager.configuration.configuration_decoded_for_key(
             self.Keys.MATCH_RESOURCE_DEPLOYMENT_CONFIGURATION_KEY, MatchDeploymentConfiguration)
-        if loaded_config:
-            self._matches_deployment_configuration = loaded_config
+        if loaded_match_resource_deployment_config:
+            self._matches_deployment_configuration = loaded_match_resource_deployment_config
 
+    def _load_match_to_custom_asset_mapper(self):
+        self._match_to_custom_asset_map = []
+        file_path = self._configuration_manager.configuration.configuration_for_key(self.match_to_custom_asset_map_file_key)
+        file_path = Path(file_path)
+        if file_path.is_file():
+            with open(file_path, newline='', encoding='utf-8') as file:
+                reader = csv.DictReader(file)
+                for i, row in enumerate(reader):
+                    self._match_to_custom_asset_map.append(row)
+                    # card_name = row.get('Card Name', '')
+                    # subtitle = row.get('Card Subtitle', '')
+                    # asset_name = row.get('Asset Name', '')
     @property
     def match_to_custom_asset_map_file_key(self) -> str:
         return self.Keys.MATCH_TO_CUSTOM_ASSET_MAP_FILE_KEY
+
+    def reload_custom_asset_map_file(self):
+        self._load_match_to_custom_asset_mapper()
 
     @property
     def match_list(self) -> list[Match]:
@@ -71,7 +93,6 @@ class DataSourceMatchesResourceDeployment(DataSourceMatchesResourceDeploymentPro
         match_config_index = index_path[0]
         player_config_index = index_path[1]
         card_resource_config_index = index_path[2]
-
 
         deployment_file_path_string = self._matches_deployment_configuration.match_resources[match_config_index].player_resources[player_config_index].deployment_source_file_paths[card_resource_config_index]
 
@@ -98,7 +119,7 @@ class DataSourceMatchesResourceDeployment(DataSourceMatchesResourceDeploymentPro
         
         for i, row in enumerate(_match_resource_deployment_map):
             row_map = _match_resource_deployment_map[i]
-            match_resource_i = match_resource.competitors[i]
+            match_resource_i = match_resource.competitors[i].search_config
             for j, col in enumerate(row_map):
                 col_map = row_map[j]
                 match_resource_j = match_resource_i[j]

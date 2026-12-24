@@ -2,7 +2,6 @@
 from abc import ABC, abstractmethod
 
 from AppCore.Config import ConfigurationManager
-
 from AppCore.DataSource.DraftList import DataSourceDraftListProviding
 from AppCore.DataSource.ImageResourceDeployer import (
     DataSourceImageResourceDeployerProtocol,
@@ -59,3 +58,4 @@ class CoreDependenciesInternalProviding(ABC):
     @abstractmethod
     def data_source_draft_list_provider(self) -> DataSourceDraftListProviding:
         raise NotImplementedError
+

@@ -19,6 +19,7 @@ from AppUI.UIComponents.Misc.FileSelectorSettingsViewController import (
 )
 from R4UI import (
     HorizontalBoxLayout,
+    HorizontalSplitterWidget,
     LineEditText,
     PushButton,
     RActionMenuItem,
@@ -26,9 +27,7 @@ from R4UI import (
     RMenuListBuilder,
     RVerticallyExpandingSpacerWidget,
     RWidget,
-    VerticalBoxLayout,
-    HorizontalSplitterWidget,
-    VerticalLayoutWidget
+    VerticalLayoutWidget,
 )
 
 from .MatchResourceDeploymentViewController import MatchResourceDeploymentViewController

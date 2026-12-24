@@ -11,6 +11,9 @@ from AppCore.DataSource.DataSourceCustomDirectorySearch import (
     CustomDirectorySearchDataSource,
     CustomDirectorySearchDataSourceDelegate,
 )
+from AppCore.DataSource.DeckMeta.DataSourceDeckMetaProtocol import (
+    DataSourceDeckMetaProviding,
+)
 from AppCore.DataSource.DraftList import DataSourceDraftListProviding
 from AppCore.DataSource.DraftListWindowResource import (
     DataSourceDraftListWindowResourceDeployerProtocol,
@@ -18,14 +21,16 @@ from AppCore.DataSource.DraftListWindowResource import (
 from AppCore.DataSource.ImageResourceDeployer import (
     DataSourceImageResourceDeployerProtocol,
 )
+from AppCore.DataSource.MatchesResourceDeployment.DataSourceMatchesResourceDeploymentProtocol import (
+    DataSourceMatchesResourceDeploymentProviding,
+)
 from AppCore.DataSource.PlayerStandings import DataSourcePlayerStandingsProviding
 from AppCore.ImageResourceProcessor import ImageResourceProcessorProviding
 from AppCore.Observation.ObservationTower import ObservationTower
 from AppCore.Service import DataSerializer, PlatformServiceProvider
 from AppCore.Service.WebSocket import WebSocketServiceProtocol
 from Libraries.Utilities.StringFormatter import StringFormatter
-from AppCore.DataSource.DeckMeta.DataSourceDeckMetaProtocol import DataSourceDeckMetaProviding
-from AppCore.DataSource.MatchesResourceDeployment.DataSourceMatchesResourceDeploymentProtocol import DataSourceMatchesResourceDeploymentProviding
+
 
 class CoreDependenciesProviding:
     @property
