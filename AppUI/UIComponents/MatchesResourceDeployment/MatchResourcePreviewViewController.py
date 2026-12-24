@@ -31,6 +31,7 @@ class MatchResourcePreviewViewController(RWidget,
 
     def set_selected_match(self, match: Match):
         self._match = match
+        self._label.set_text(match.match_description)
 
     @property
     def selected_match_resources(self) -> Match | None:

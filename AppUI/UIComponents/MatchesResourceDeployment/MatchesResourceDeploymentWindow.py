@@ -2,14 +2,14 @@ from AppUI.AppDependenciesInternalProviding import AppDependenciesInternalProvid
 from AppUI.UIComponents.Base import AppWindow
 from AppUI.UIComponents.Menu.AppMenuBarBuilder import AppMenuBarBuilder
 
-from .MatchesResourceDeploymentViewController import MatchesViewController
+from .MatchesResourceDeploymentViewController import MatchesResourceDeploymentViewController
 
 
 class MatchesResourceDeploymentWindow(AppWindow):
     def __init__(self,
                  app_dependencies_provider: AppDependenciesInternalProviding):
         super().__init__(app_dependencies_provider=app_dependencies_provider,
-                         central_widget=MatchesViewController(
+                         central_widget=MatchesResourceDeploymentViewController(
                              app_dependencies_provider),
                          window_config_identifier="matches_resource_deployment",
                          default_width=400,
