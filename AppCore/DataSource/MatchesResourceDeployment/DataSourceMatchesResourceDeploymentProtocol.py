@@ -1,17 +1,18 @@
 
-from AppCore.Models import SearchConfiguration
-from AppCore.Models.Codable import Codable
 from typing import Any
-from AppCore.Models import DeploymentCardResource
+
+from AppCore.Models import DeploymentCardResource, SearchConfiguration
+from AppCore.Models.Codable import Codable
+
 
 class Competitor:
     @property
     def name(self) -> str:
-        raise Exception
+        raise NotImplementedError
 
     @property
     def search_config(self) -> list[SearchConfiguration]:
-        raise Exception
+        raise NotImplementedError
 
 
 class Match:
@@ -20,15 +21,15 @@ class Match:
 
     @property
     def table(self) -> str | None:
-        raise Exception
+        raise NotImplementedError
 
     @property
     def match_description(self) -> str:
-        raise Exception
+        raise NotImplementedError
 
     @property
     def competitors(self) -> list[Competitor]:
-        raise Exception
+        raise NotImplementedError
 
 
 class PlayerResourceDeploymentMap(Codable):
@@ -76,7 +77,7 @@ class MatchResourceDeploymentMap(Codable):
         player_resources = [PlayerResourceDeploymentMap.from_json(
             x) for x in player_resources_json]
         return cls(
-                   player_resources=player_resources)
+            player_resources=player_resources)
 
     @property
     def player_resources(self) -> list[PlayerResourceDeploymentMap]:
@@ -117,22 +118,24 @@ class MatchDeploymentConfiguration(Codable):
 
 
 class DataSourceMatchesResourceDeploymentProtocol:
-    @property
-    def matches_deployment_configuration(self) -> MatchDeploymentConfiguration:
-        raise Exception
+    # @property
+    # def matches_deployment_configuration(self) -> MatchDeploymentConfiguration:
+    #     raise Exception
 
-    def deployment_resources_for_match(self, match: MatchResourceDeploymentMap) -> list[list[DeploymentCardResource | None] | None]:
-        raise Exception
+    # def deployment_resources_for_match(self, match: MatchResourceDeploymentMap) -> list[list[DeploymentCardResource | None] | None]:
+    #     raise Exception
+    def stage_match_resource(self, match_resource: Match, index: int):
+        raise NotImplementedError
 
     @property
     def match_list(self) -> list[Match]:
         return []
 
     def retrieve_matches_list(self, tournament_id: str):
-        raise Exception
+        raise NotImplementedError
 
     def add_new_match_configuration(self):
-        raise Exception
+        raise NotImplementedError
 
     def save_configuration(self, deployment_card_resource: DeploymentCardResource | None, index_path: list[int]):
         raise Exception
@@ -141,4 +144,4 @@ class DataSourceMatchesResourceDeploymentProtocol:
 class DataSourceMatchesResourceDeploymentProviding:
     @property
     def data_source_matches(self) -> DataSourceMatchesResourceDeploymentProtocol:
-        raise Exception
+        raise NotImplementedError

@@ -31,13 +31,15 @@ from .MatchResourceDeploymentViewController import MatchResourceDeploymentViewCo
 from .MatchResourcePreviewViewController import MatchResourcePreviewViewController
 
 
-class MatchesResourceDeploymentViewController(RWidget, EditableTabWidgetViewControllerDelegate, TransmissionReceiverProtocol):
+class MatchesResourceDeploymentViewController(RWidget,
+                                              EditableTabWidgetViewControllerDelegate,
+                                              TransmissionReceiverProtocol):
     def __init__(self,
                  app_dependencies_provider: AppDependenciesInternalProviding):
         super().__init__()
         self._app_dependencies_provider = app_dependencies_provider
-        self._data_source_image_resource_deployer = self._app_dependencies_provider.data_source_image_resource_deployer
         self._data_source_matches_resource_deployment_provider = app_dependencies_provider.data_source_matches_provider
+
         app_dependencies_provider.observation_tower.subscribe_multi(
             self, [MatchListUpdatedEvent])
 
@@ -98,12 +100,12 @@ class MatchesResourceDeploymentViewController(RWidget, EditableTabWidgetViewCont
             self._line_edit_tournament_id.text())
 
     def _stage(self):
-        pass
+        selected_resource = self._match_preview_view.selected_match_resources
+        if selected_resource:
+            selected_match_resource_index = self._editable_tab_widget.selected_tab_index
+            self._data_source_matches_resource_deployment.stage_match_resource(selected_resource, selected_match_resource_index)
 
     def _publish(self):
-        # for v in self._matches_views:
-        #     v.stage()
-        # self._data_source_image_resource_deployer.publish_staged_resources()
         pass
 
     def _swap_selection(self):

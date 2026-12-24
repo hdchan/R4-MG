@@ -35,8 +35,7 @@ class DataSourceMatchesResourceDeployment(DataSourceMatchesResourceDeploymentPro
         self._async_worker = AsyncWorker()
         self._match_list: list[Match] = []
 
-        self._matches_deployment_configuration = MatchDeploymentConfiguration([
-        ])
+        self._matches_deployment_configuration = MatchDeploymentConfiguration([])
 
         loaded_config = self._configuration_manager.configuration.configuration_decoded_for_key(
             self.match_resource_deployment_configuration_key, MatchDeploymentConfiguration)
@@ -61,15 +60,24 @@ class DataSourceMatchesResourceDeployment(DataSourceMatchesResourceDeploymentPro
     def matches_deployment_configuration(self) -> MatchDeploymentConfiguration:
         return self._matches_deployment_configuration
 
-    def _deployment_resources_for_player(self, player: PlayerResourceDeploymentMap) -> list[DeploymentCardResource | None]:
-        mapped_resources = [self._data_source_image_resource_deployer.deployment_resource_for_file_name(
-            x) for x in player.deployment_source_file_paths]
-        return mapped_resources
-
-    def deployment_resources_for_match(self, match: MatchResourceDeploymentMap) -> list[list[DeploymentCardResource | None] | None]:
-        mapped_resources = [self._deployment_resources_for_match(
-            x) for x in match.player_resources]
-        return mapped_resources
+    def stage_match_resource(self, match_resource: Match, index: int):
+        def _deployment_resources_for_player(player: PlayerResourceDeploymentMap) -> list[DeploymentCardResource | None]:
+            mapped_resources = [self._data_source_image_resource_deployer.deployment_resource_for_file_name(
+                x) for x in player.deployment_source_file_paths]
+            return mapped_resources
+        def _mapped_deployment_resources(index: int):
+            match_resource_deployment_map = self.matches_deployment_configuration.match_resources[index]
+            mapped_deployment_resources = [_deployment_resources_for_player(x) for x in match_resource_deployment_map.player_resources]
+            return mapped_deployment_resources
+        _match_resource_deployment_map = _mapped_deployment_resources(index=index)
+        
+        for i, row in enumerate(_match_resource_deployment_map):
+            row_map = _match_resource_deployment_map[i]
+            match_resource_i = match_resource.competitors[i]
+            for j, col in enumerate(row_map):
+                col_map = row_map[j]
+                match_resource_j = match_resource_i[j]
+                # we need to retrieve a local resource before staging
 
     def add_new_match_configuration(self):
         # 1v1 two cards

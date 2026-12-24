@@ -2,7 +2,9 @@ from AppUI.AppDependenciesInternalProviding import AppDependenciesInternalProvid
 from AppUI.UIComponents.Base import AppWindow
 from AppUI.UIComponents.Menu.AppMenuBarBuilder import AppMenuBarBuilder
 
-from .MatchesResourceDeploymentViewController import MatchesResourceDeploymentViewController
+from .MatchesResourceDeploymentViewController import (
+    MatchesResourceDeploymentViewController,
+)
 
 
 class MatchesResourceDeploymentWindow(AppWindow):
