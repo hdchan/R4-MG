@@ -27,6 +27,8 @@ from R4UI import (
     RVerticallyExpandingSpacerWidget,
     RWidget,
     VerticalBoxLayout,
+    HorizontalSplitterWidget,
+    VerticalLayoutWidget
 )
 
 from .MatchResourceDeploymentViewController import MatchResourceDeploymentViewController
@@ -42,7 +44,7 @@ class MatchesResourceDeploymentViewController(RWidget,
         self._app_dependencies_provider = app_dependencies_provider
         self._data_source_matches_resource_deployment_provider = app_dependencies_provider.data_source_matches_provider
         self._router = app_dependencies_provider.router
-        
+
         app_dependencies_provider.observation_tower.subscribe_multi(
             self, [MatchListUpdatedEvent])
 
@@ -68,34 +70,46 @@ class MatchesResourceDeploymentViewController(RWidget,
 
         self._match_preview_view = MatchResourcePreviewViewController()
 
-        HorizontalBoxLayout([
-            VerticalBoxLayout([
-                self._match_preview_view,
-                self._match_list_table,
-                HorizontalBoxLayout([
-                    self._line_edit_tournament_id,
-                    PushButton("Retrieve current round",
-                               self._retrieve_current_round),
-                    RHorizontalExpandingSpacerWidget()
-                ]),
+        match_search_view = VerticalLayoutWidget([
+            self._match_preview_view,
+            self._match_list_table,
+            HorizontalBoxLayout([
+                self._line_edit_tournament_id,
+                PushButton("Retrieve current round",
+                            self._retrieve_current_round),
+                RHorizontalExpandingSpacerWidget()
             ]),
-            VerticalBoxLayout([
-                self._editable_tab_widget,
-                HorizontalBoxLayout([
-                    PushButton("Swap player position",
-                               self._swap_selection),
-                    PushButton("Stage", self._stage),
-                    PushButton("Publish", self._publish)
-                ])
-            ]),
+        ])
 
-            VerticalBoxLayout([
-                FileSelectorSettingsViewController(
-                    self._app_dependencies_provider, "matches_card_to_custom_asset_mapper_file", "CSV (*.csv)"),
-                RVerticallyExpandingSpacerWidget()
+        deployment_view = VerticalLayoutWidget([
+            self._editable_tab_widget,
+            HorizontalBoxLayout([
+                PushButton("Swap player position",
+                            self._swap_selection),
+                PushButton("Stage", self._stage),
+                PushButton("Publish", self._publish)
             ])
+        ])
 
+        configuration_view = VerticalLayoutWidget([
+            FileSelectorSettingsViewController(
+                self._app_dependencies_provider, "matches_card_to_custom_asset_mapper_file", "CSV (*.csv)"),
+            RVerticallyExpandingSpacerWidget()
+        ])
+
+
+        self._splitter_widget = HorizontalSplitterWidget([
+            match_search_view,
+            deployment_view,
+            configuration_view
         ]).set_layout_to_widget(self)
+
+        self._splitter_widget.set_sizes([300, 600, 200])
+        self._splitter_widget.set_stretch_factor(0, 1)  # prevent search pane from stretching
+        self._splitter_widget.set_stretch_factor(1, 2)  # allow deployment list to stretch
+        self._splitter_widget.set_stretch_factor(2, 1)  
+
+
         self._sync_ui()
 
     def _retrieve_current_round(self):
