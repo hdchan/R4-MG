@@ -15,9 +15,9 @@ class DeckListImageGeneratorProtocol:
                        parsed_deck_list: ParsedDeckList,
                        is_export: bool, 
                        completion: Callable[[Optional[QPixmap], Optional[Image.Image]], None]) -> None:
-        raise Exception
+        raise NotImplementedError
     
 class DeckListImageGeneratorProviding:
     @property
     def image_generator(self) -> DeckListImageGeneratorProtocol:
-        raise Exception
+        raise NotImplementedError

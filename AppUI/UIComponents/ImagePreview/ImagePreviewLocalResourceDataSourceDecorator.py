@@ -1,5 +1,3 @@
-import copy
-from typing import Optional
 
 from AppCore.Models import (
     DataSourceSelectedLocalCardResourceProtocol,
@@ -26,5 +24,5 @@ class ImagePreviewLocalResourceDataSourceDecorator(ImagePreviewViewController,
 
     # MARK: - DataSourceSelectedLocalCardResourceProtocol
     @property
-    def selected_local_resource(self) -> Optional[LocalCardResource]:
+    def selected_local_resource(self) -> LocalCardResource | None:
         return self._local_resource

@@ -5,13 +5,13 @@ class DataSourcePlayerStandingsProtocol:
 
     @property
     def standings(self) -> list[PlayerStanding]:
-        raise Exception
+        raise NotImplementedError
 
 
 class DataSourcePlayerStandingsProviding:
     @property
     def data_source_player_standing(self) -> DataSourcePlayerStandingsProtocol:
-        raise Exception
+        raise NotImplementedError
 
 
 class DataSourcePlayerStandingsClientProtocol:

@@ -168,21 +168,21 @@ class PlayerCardsViewController(RWidget):
 
         self._sync_ui()
 
-    def clear(self):
-        for v in self._image_previews:
-            v.clear_image()
-        self._player_label.set_text('')
+    # def clear(self):
+    #     for v in self._image_previews:
+    #         v.clear_image()
+    #     self._player_label.set_text('')
 
-    def stage(self):
-        for v in self._image_previews:
-            v.stage_image()
+    # def stage(self):
+    #     for v in self._image_previews:
+    #         v.stage_image()
 
-    def set_competitor_detail(self, competitor_detail: Competitor):
-        for i, s in enumerate(competitor_detail.search_config):
-            if i < len(self._image_previews):
-                self._image_previews[i].set_search_config(s)
+    # def set_competitor_detail(self, competitor_detail: Competitor):
+    #     for i, s in enumerate(competitor_detail.search_config):
+    #         if i < len(self._image_previews):
+    #             self._image_previews[i].set_search_config(s)
 
-        self._player_label.set_text(competitor_detail.name)
+    #     self._player_label.set_text(competitor_detail.name)
 
     def _sync_ui(self):
         pass
@@ -208,13 +208,13 @@ class MatchDeploymentViewController(RWidget):
 
         VerticalBoxLayout(self._player_views).set_layout_to_widget(self)
 
-    def clear(self):
-        for v in self._player_views:
-            v.clear()
+    # def clear(self):
+    #     for v in self._player_views:
+    #         v.clear()
 
-    def stage(self):
-        for v in self._player_views:
-            v.stage_image()
+    # def stage(self):
+    #     for v in self._player_views:
+    #         v.stage_image()
 
     # def set_competitor_detail(self, competitor_detail: Competitor):
     #     for i, s in enumerate(competitor_detail.search_config):
@@ -246,7 +246,7 @@ class MatchesViewController(RWidget, EditableTabWidgetViewControllerDelegate, Tr
 
     def _setup_view(self):
         self._match_list_table = QListWidget()
-        self._match_list_table.itemClicked.connect(self._get_selection)
+        self._match_list_table.itemClicked.connect(self._set_selection)
 
         self._line_edit_tournament_id = LineEditText(
             placeholder_text="Tournament ID")
@@ -254,24 +254,25 @@ class MatchesViewController(RWidget, EditableTabWidgetViewControllerDelegate, Tr
         self._editable_tab_widget = EditableTabWidgetViewController()
         self._editable_tab_widget.delegate = self
 
+        self._match_preview_label = Label()
+
         HorizontalBoxLayout([
             VerticalBoxLayout([
+                self._match_preview_label,
+                self._match_list_table,
                 HorizontalBoxLayout([
                     self._line_edit_tournament_id,
                     PushButton("Retrieve current round",
                                self._retrieve_current_round),
                     RHorizontalExpandingSpacerWidget()
                 ]),
-                self._match_list_table
             ]),
             VerticalBoxLayout([
-                # self._tab_widget,
                 self._editable_tab_widget,
                 HorizontalBoxLayout([
                     PushButton("Swap player position",
                                self._swap_selection),
                     PushButton("Publish", self._publish)
-
                 ])
             ]),
 
@@ -289,34 +290,29 @@ class MatchesViewController(RWidget, EditableTabWidgetViewControllerDelegate, Tr
             self._line_edit_tournament_id.text())
 
     def _publish(self):
-        for v in self._matches_views:
-            v.stage()
-        self._data_source_image_resource_deployer.publish_staged_resources()
+        # for v in self._matches_views:
+        #     v.stage()
+        # self._data_source_image_resource_deployer.publish_staged_resources()
+        pass
 
     def _swap_selection(self):
         self.__set_selection(reversed=True)
 
-    def _get_selection(self):
+    def _set_selection(self):
         self.__set_selection(reversed=False)
 
     def __set_selection(self, reversed: bool):
-        for v in self._matches_views:
-            v.clear()
-
         selected_indexes = self._match_list_table.selectedIndexes()
 
         if len(selected_indexes) > 0:
             index = selected_indexes[0].row()
-
-            selected_match_competitors = self._data_source_matches_resource_deployment.match_list[index].competitors
-            if reversed:
-                selected_match_competitors.reverse()
-            self._player_1_cards_view.set_competitor_detail(
-                selected_match_competitors[0])
-
-            if len(selected_match_competitors) > 1:
-                self._player_2_cards_view.set_competitor_detail(
-                    selected_match_competitors[1])
+            selected_match = self._data_source_matches_resource_deployment.match_list[index]
+            self._match_preview_label.set_text(selected_match.match_detailed_description)
+            # if reversed:
+            #     selected_match_competitors.reverse()
+            # self._player_1_cards_view.set_competitor_detail(
+            #     selected_match_competitors[0])
+            # self._match_preview_label
 
     # MARK: - EditableTabWidgetViewControllerDelegate
     @property

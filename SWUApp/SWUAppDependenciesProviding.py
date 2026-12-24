@@ -13,28 +13,28 @@ from .Config.SWUAppConfiguration import SWUAppConfigurationManager
 class SWUAppDependenciesProviding:
     @property
     def observation_tower(self) -> ObservationTower:
-        raise Exception
+        raise NotImplementedError
     
     @property
     def router(self) -> Router:
-        raise Exception
+        raise NotImplementedError
 
     @property
     def asset_provider(self) -> AssetProvider:
-        raise Exception
+        raise NotImplementedError
     
     @property
     def configuration_manager(self) -> SWUAppConfigurationManager:
-        raise Exception
+        raise NotImplementedError
     
     @property
     def image_resource_processor_provider(self) -> ImageResourceProcessorProviding:
-        raise Exception
+        raise NotImplementedError
 
     @property
     def data_source_draft_list_provider(self) -> DataSourceDraftListProviding:
-        raise Exception
+        raise NotImplementedError
     
     def new_data_source_card_search(self,
                                     delegate: DataSourceCardSearchDelegate) -> DataSourceCardSearch:
-        raise Exception
+        raise NotImplementedError

@@ -13,7 +13,7 @@ from .WebSocketMessageProtocol import WebSocketMessageProtocol
 class WebSocketMessageReceiverProtocol:
     @property
     def observation_tower(self) -> ObservationTower:
-        raise Exception
+        raise NotImplementedError
         
     def wsmr_will_handle_websocket_message(self, message: WebSocketMessageProtocol) -> None:
         return
@@ -34,11 +34,11 @@ class WebSocketMessageReceiverProtocol:
 
 class WebSocketClientObjectProtocol:
     def wbc_send_message(self, message: WebSocketMessageProtocol):
-        raise Exception()
+        raise NotImplementedError
 
 class WebSocketHostObjectProtocol:
     def wsh_handle_new_connection(self, client_object: WebSocketClientObjectProtocol) -> None:
-        raise Exception()
+        raise NotImplementedError
 
 class WebSocketServiceStatus(int, Enum):
     NONE = 0
@@ -49,27 +49,27 @@ class WebSocketServiceStatus(int, Enum):
 @runtime_checkable
 class WebSocketServiceProtocol(Protocol):
     def connect_as_host(self) -> None:
-        raise Exception
+        raise NotImplementedError
 
     def connect_as_client(self, ip: str, port: Optional[int]) -> None:
-        raise Exception
+        raise NotImplementedError
 
     def disconnect(self) -> None:
-        raise Exception
+        raise NotImplementedError
 
     @property
     def state(self) -> WebSocketServiceStatus:
-        raise Exception
+        raise NotImplementedError
 
     @property
     def ip_address(self) -> Optional[str]:
-        raise Exception
+        raise NotImplementedError
 
     def register_for_messages(self, subscriber: WebSocketMessageReceiverProtocol, event_type: Type[WebSocketMessageProtocol]):
-        raise Exception
+        raise NotImplementedError
 
     def register_as_host(self, host_object: WebSocketHostObjectProtocol):
-        raise Exception
+        raise NotImplementedError
 
     def send_websocket_message(self, message: WebSocketMessageProtocol):
-        raise Exception
+        raise NotImplementedError

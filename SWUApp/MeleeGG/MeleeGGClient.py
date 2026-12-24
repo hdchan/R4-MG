@@ -63,6 +63,15 @@ class MeleeMatch(Match):
         return self.table < other.table
 
     @property
+    def match_detailed_description(self) -> str:
+        competitors = ' \n\nvs\n\n '.join([x.name for x in self._competitors])
+        table = '-'
+        if self.table is not None:
+            table = self.table
+        result = f"Table {table}: {competitors}"
+        return result
+
+    @property
     def match_description(self) -> str:
         competitors = ' vs '.join([x.name for x in self._competitors])
         table = '-'

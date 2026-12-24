@@ -5,27 +5,27 @@ from AppCore.Models import LocalResourceDraftListWindow
 class DataSourceDraftListWindowResourceDeployerProtocol:
     @property
     def draft_list_windows(self) -> List[LocalResourceDraftListWindow]:
-        raise Exception
+        raise NotImplementedError
 
     def load_resources(self):
-        raise Exception
+        raise NotImplementedError
 
     def create_new_window(self, window_name: str):
-        raise Exception
+        raise NotImplementedError
 
     def delete_window_resource(self, resource: LocalResourceDraftListWindow):
-        raise Exception
+        raise NotImplementedError
 
     def unbind_draft_pack_name(self, resource: LocalResourceDraftListWindow):
-        raise Exception
+        raise NotImplementedError
 
     def update_window_dimension(self, resource: LocalResourceDraftListWindow, width: Optional[int], height: Optional[int]):
-        raise Exception
+        raise NotImplementedError
 
     def update_window_draft_pack(self, resource: LocalResourceDraftListWindow, draft_pack_identifier: Optional[str]):
-        raise Exception
+        raise NotImplementedError
 
 class DataSourceDraftListWindowResourceDeployerProviding:
     @property
     def draft_list_window_resource_data_source(self) -> DataSourceDraftListWindowResourceDeployerProtocol:
-        raise Exception
+        raise NotImplementedError

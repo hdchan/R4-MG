@@ -41,11 +41,11 @@ class DataSourceCardSearchDelegate:
                                         search_configuration: SearchConfiguration,
                                         error: Exception | None,
                                         is_initial_load: bool) -> None:
-        raise Exception
+        raise NotImplementedError
 
     def ds_did_retrieve_card_resource_for_card_selection(self,
                                                          ds: 'DataSourceCardSearch') -> None:
-        raise Exception
+        raise NotImplementedError
 
     def ds_loading_state_changed(self,
                                  ds: 'DataSourceCardSearch') -> None:

@@ -7,13 +7,13 @@ from R4UI import RTabWidget, RWidget
 class EditableTabWidgetViewControllerDelegate:
     @property
     def dtw_tab_count(self) -> int:
-        raise Exception
+        raise NotImplementedError
 
     def dtw_view_controller_for_index(self, index: int) -> RWidget:
-        raise Exception
+        raise NotImplementedError
 
     def dtw_tab_name_for_index(self, index: int) -> str:
-        raise Exception
+        raise NotImplementedError
 
     def dtw_tab_at_index_tapped(self, index: int):
         return

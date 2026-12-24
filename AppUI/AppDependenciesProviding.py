@@ -9,12 +9,12 @@ class AppDependenciesProviding(CoreDependenciesProviding):
 
     @property
     def router(self) -> Router:
-        raise Exception
+        raise NotImplementedError
 
     @property
     def search_client_provider(self) -> DataSourceCardSearchClientProviding:
-        raise Exception
+        raise NotImplementedError
 
     @property
     def app_ui_configuration_manager(self) -> AppUIConfigurationManager:
-        raise Exception
+        raise NotImplementedError

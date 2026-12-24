@@ -24,7 +24,7 @@ class SearchQueryBarViewProviding(RWidget):
 
     @property
     def search_configuration(self) -> SearchConfiguration:
-        raise Exception
+        raise NotImplementedError
 
     @property
     def secondary_search_configuration(self) -> SearchConfiguration | None:
@@ -70,7 +70,7 @@ class ExternalAppDependenciesProviding:
         return ""
 
     def provide_about_view_controller(self) -> RWidget:
-        raise Exception
+        raise NotImplementedError
 
     def provide_additional_quick_guide(self) -> RWidget | None:
         return None
@@ -83,10 +83,10 @@ class ExternalAppDependenciesProviding:
 
     @property
     def locally_managed_sets_client(self) -> DataSourceLocallyManagedSetsClientProtocol:
-        raise Exception
+        raise NotImplementedError
 
     def provide_draft_list_image_preview_widget(self) -> RWidget:
-        raise Exception
+        raise NotImplementedError
 
     # Optional
 

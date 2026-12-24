@@ -30,70 +30,70 @@ from AppCore.DataSource.MatchesResourceDeployment.DataSourceMatchesResourceDeplo
 class CoreDependenciesProviding:
     @property
     def data_source_image_resource_deployer(self) -> DataSourceImageResourceDeployerProtocol:
-        raise Exception
+        raise NotImplementedError
 
     @property
     def observation_tower(self) -> ObservationTower:
-        raise Exception
+        raise NotImplementedError
 
     @property
     def configuration_manager(self) -> ConfigurationManager:
-        raise Exception
+        raise NotImplementedError
 
     @property
     def image_resource_processor_provider(self) -> ImageResourceProcessorProviding:
-        raise Exception
+        raise NotImplementedError
 
     @property
     def platform_service_provider(self) -> PlatformServiceProvider:
-        raise Exception
+        raise NotImplementedError
 
     @property
     def string_formatter(self) -> StringFormatter:
-        raise Exception
+        raise NotImplementedError
 
     @property
     def data_serializer(self) -> DataSerializer:
-        raise Exception
+        raise NotImplementedError
 
     def new_instance_card_search_data_source(self,
                                              delegate: DataSourceCardSearchDelegate,
                                              search_client_provider: DataSourceCardSearchClientProviding,
                                              ds_configuration: DataSourceCardSearch.DataSourceCardSearchConfiguration | None = None) -> DataSourceCardSearch:
-        raise Exception
+        raise NotImplementedError
 
     def new_instance_custom_directory_search_data_source(self,
                                                          delegate: CustomDirectorySearchDataSourceDelegate) -> CustomDirectorySearchDataSource:
-        raise Exception
+        raise NotImplementedError
 
     @property
     def data_source_draft_list_provider(self) -> DataSourceDraftListProviding:
-        raise Exception
+        raise NotImplementedError
 
     @property
     def data_source_recent_published(self) -> DataSourceCachedHistory:
-        raise Exception
+        raise NotImplementedError
 
     @property
     def data_source_draft_list_window_resource_deployer(self) -> DataSourceDraftListWindowResourceDeployerProtocol:
-        raise Exception
+        raise NotImplementedError
 
     @property
     def data_source_player_standings_provider(self) -> DataSourcePlayerStandingsProviding:
-        raise Exception
+        raise NotImplementedError
 
     @property
     def data_source_deck_meta_provider(self) -> DataSourceDeckMetaProviding:
-        raise Exception
+        raise NotImplementedError
 
     @property
     def data_source_matches_provider(self) -> DataSourceMatchesResourceDeploymentProviding:
-        raise Exception
+        raise NotImplementedError
 
     @property
     def websocket_service(self) -> WebSocketServiceProtocol:
-        raise Exception
+        raise NotImplementedError
 
     @property
     def local_managed_sets_data_source(self) -> DataSourceLocallyManagedSets:
-        raise Exception
+        raise NotImplementedError

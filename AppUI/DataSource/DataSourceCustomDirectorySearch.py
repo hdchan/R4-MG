@@ -23,12 +23,12 @@ class CustomDirectorySearchDataSourceDelegate:
                                         ds: 'CustomDirectorySearchDataSource',
                                         search_configuration: SearchConfiguration,
                                         error: Optional[Exception]) -> None:
-        raise Exception
+        raise NotImplementedError
 
     def ds_did_retrieve_card_resource_for_card_selection(self,
                                                          ds: 'CustomDirectorySearchDataSource',
                                                          local_resource: LocalCardResource) -> None:
-        raise Exception
+        raise NotImplementedError
 
 
 class CustomDirectorySearchDataSource(DataSourceSelectedLocalCardResourceProtocol):

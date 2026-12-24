@@ -6,4 +6,4 @@ from AppCore.DataSource.MatchesResourceDeployment.DataSourceMatchesResourceDeplo
 class DataSourceMatchesResourceDeploymentClientProtocol:
     
     def matches_list_current(self, tournament_id: str) -> list[Match]:
-        raise Exception
+        raise NotImplementedError
