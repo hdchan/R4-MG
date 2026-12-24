@@ -116,14 +116,17 @@ class MatchDeploymentConfiguration(Codable):
     def add_match_deployment_map(self, match_deployment_map: MatchResourceDeploymentMap):
         self._match_resources.append(match_deployment_map)
 
+    def delete_match_deployment_map(self, index: int):
+        self._match_resources.pop(index)
+
 
 class DataSourceMatchesResourceDeploymentProtocol:
-    # @property
-    # def matches_deployment_configuration(self) -> MatchDeploymentConfiguration:
-    #     raise Exception
+    def deployment_string_for_index_path(self, index_path: list[int]) -> str | None:
+        raise NotImplementedError
+    
+    def deployment_resource_for_index_path(self, index_path: list[int]) -> DeploymentCardResource | None:
+        raise NotImplementedError
 
-    # def deployment_resources_for_match(self, match: MatchResourceDeploymentMap) -> list[list[DeploymentCardResource | None] | None]:
-    #     raise Exception
     def stage_match_resource(self, match_resource: Match, index: int):
         raise NotImplementedError
 
@@ -137,8 +140,11 @@ class DataSourceMatchesResourceDeploymentProtocol:
     def add_new_match_configuration(self):
         raise NotImplementedError
 
-    def save_configuration(self, deployment_card_resource: DeploymentCardResource | None, index_path: list[int]):
-        raise Exception
+    def delete_match_configuration(self, index: int):
+        raise NotImplementedError
+
+    def save_deployment_configuration(self, deployment_card_resource: DeploymentCardResource | None, index_path: list[int]):
+        raise NotImplementedError
 
 
 class DataSourceMatchesResourceDeploymentProviding:

@@ -50,15 +50,34 @@ class DataSourceMatchesResourceDeployment(DataSourceMatchesResourceDeploymentPro
         def completed_with_result(result: list[Match]):
             self._match_list = result
             self._observation_tower.notify(MatchListUpdatedEvent())
-
         def _runnable_fn():
             return self._matches_client.matches_list_current(tournament_id)
-
         self._async_worker.run(_runnable_fn, completed_with_result)
 
     @property
     def matches_deployment_configuration(self) -> MatchDeploymentConfiguration:
         return self._matches_deployment_configuration
+
+    def deployment_string_for_index_path(self, index_path: list[int]) -> str | None:
+        if len(index_path) < 3:
+            return None
+
+        match_config_index = index_path[0]
+        player_config_index = index_path[1]
+        card_resource_config_index = index_path[2]
+
+
+        deployment_file_path_string = self._matches_deployment_configuration.match_resources[match_config_index].player_resources[player_config_index].deployment_source_file_paths[card_resource_config_index]
+
+        if deployment_file_path_string is None:
+            return None
+
+        return deployment_file_path_string
+
+    def deployment_resource_for_index_path(self, index_path: list[int]) -> DeploymentCardResource | None:
+        deployment_file_path_string = self.deployment_string_for_index_path(index_path)
+        
+        return self._data_source_image_resource_deployer.deployment_resource_for_file_name(deployment_file_path_string)
 
     def stage_match_resource(self, match_resource: Match, index: int):
         def _deployment_resources_for_player(player: PlayerResourceDeploymentMap) -> list[DeploymentCardResource | None]:
@@ -78,6 +97,7 @@ class DataSourceMatchesResourceDeployment(DataSourceMatchesResourceDeploymentPro
                 col_map = row_map[j]
                 match_resource_j = match_resource_i[j]
                 # we need to retrieve a local resource before staging
+                pass
 
     def add_new_match_configuration(self):
         # 1v1 two cards
@@ -91,7 +111,14 @@ class DataSourceMatchesResourceDeployment(DataSourceMatchesResourceDeploymentPro
             self.match_resource_deployment_configuration_key, self._matches_deployment_configuration)
         self._configuration_manager.save_configuration(mutable_configuration)
 
-    def save_configuration(self, deployment_card_resource: DeploymentCardResource | None, index_path: list[int]):
+    def delete_match_configuration(self, index: int):
+        self._matches_deployment_configuration.delete_match_deployment_map(index)
+        mutable_configuration = self._configuration_manager.mutable_configuration()
+        mutable_configuration.set_encodable_configuration_for_key(
+            self.match_resource_deployment_configuration_key, self._matches_deployment_configuration)
+        self._configuration_manager.save_configuration(mutable_configuration)
+
+    def save_deployment_configuration(self, deployment_card_resource: DeploymentCardResource | None, index_path: list[int]):
         mutable_configuration = self._configuration_manager.mutable_configuration()
         if deployment_card_resource:
             self._matches_deployment_configuration.match_resources[index_path[0]].player_resources[index_path[1]].deployment_source_file_paths[index_path[2]] = deployment_card_resource.production_resource.file_name_with_ext

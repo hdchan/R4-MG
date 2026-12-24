@@ -51,11 +51,13 @@ class EditableTabWidgetViewController(RTabWidget):
     def selected_tab_index(self) -> int:
         return self._tab_widget.currentIndex()
 
+    # def set_selected_tab_index(self, index: int):
+    #     self._tab_widget
+
     def _tab_clicked(self, index: int):
         if index >= self._tab_widget.count() - 1:
             self.delegate.dtw_tab_add_tapped()
-        else:
-            self.delegate.dtw_tab_at_index_tapped(index)
+        # self.delegate.dtw_tab_at_index_tapped(index)
         self._selected_tab = index
 
     def _show_context_menu(self, a0: QPoint):

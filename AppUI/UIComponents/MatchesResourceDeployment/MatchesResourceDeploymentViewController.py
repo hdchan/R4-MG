@@ -1,5 +1,5 @@
 
-from PySide6.QtWidgets import QListWidget, QListWidgetItem
+from PySide6.QtWidgets import QListWidget, QListWidgetItem, QMenu
 
 from AppCore.DataSource.MatchesResourceDeployment import (
     DataSourceMatchesResourceDeploymentProtocol,
@@ -21,7 +21,9 @@ from R4UI import (
     HorizontalBoxLayout,
     LineEditText,
     PushButton,
+    RActionMenuItem,
     RHorizontalExpandingSpacerWidget,
+    RMenuListBuilder,
     RVerticallyExpandingSpacerWidget,
     RWidget,
     VerticalBoxLayout,
@@ -39,7 +41,8 @@ class MatchesResourceDeploymentViewController(RWidget,
         super().__init__()
         self._app_dependencies_provider = app_dependencies_provider
         self._data_source_matches_resource_deployment_provider = app_dependencies_provider.data_source_matches_provider
-
+        self._router = app_dependencies_provider.router
+        
         app_dependencies_provider.observation_tower.subscribe_multi(
             self, [MatchListUpdatedEvent])
 
@@ -127,6 +130,17 @@ class MatchesResourceDeploymentViewController(RWidget,
             #     selected_match_competitors[0])
             # self._match_preview_label
 
+    def _sync_ui(self):
+        self._sync_match_list()
+        self._editable_tab_widget.reload()
+
+    def _sync_match_list(self):
+        self._match_list_table.clear()
+        matches = self._data_source_matches_resource_deployment.match_list
+        for m in matches:
+            item = QListWidgetItem(m.match_description)
+            self._match_list_table.addItem(item)
+
     # MARK: - EditableTabWidgetViewControllerDelegate
     @property
     def dtw_tab_count(self) -> int:
@@ -140,22 +154,23 @@ class MatchesResourceDeploymentViewController(RWidget,
     def dtw_tab_name_for_index(self, index: int) -> str:
         return f"Match {index + 1}"
 
-    def dtw_tab_at_index_tapped(self, index: int):
-        return
-
     def dtw_tab_add_tapped(self):
         self._data_source_matches_resource_deployment.add_new_match_configuration()
-
-    def _sync_ui(self):
-        self._sync_match_list()
         self._editable_tab_widget.reload()
 
-    def _sync_match_list(self):
-        self._match_list_table.clear()
-        matches = self._data_source_matches_resource_deployment.match_list
-        for m in matches:
-            item = QListWidgetItem(m.match_description)
-            self._match_list_table.addItem(item)
+    def dtw_tab_context_menu(self, index: int) -> QMenu | None:
+        def _delete_pack(pack_index: int):
+            if self._router.prompt_accept("Delete match deployment configuration?", "Are you sure you want to delete this configuration?"):
+                self._data_source_matches_resource_deployment.delete_match_configuration(pack_index)
+                self._editable_tab_widget.reload()
+
+        return RMenuListBuilder() \
+            .add_separator() \
+            .add_actions([
+                RActionMenuItem(
+                    f"Delete match {index + 1} configuration", lambda: _delete_pack(index)),
+            ])
+
 
     def handle_observation_tower_event(self, event: TransmissionProtocol) -> None:
         if type(event) is MatchListUpdatedEvent:
