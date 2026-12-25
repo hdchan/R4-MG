@@ -15,6 +15,7 @@ class FileSelectorSettingsViewController(RWidget, TransmissionReceiverProtocol):
         self._app_dependencies_provider = app_dependencies_provider
         self._configuration_manager = app_dependencies_provider.configuration_manager
         self._file_configuration_key = file_configuration_key
+        self._router = app_dependencies_provider.router
         self._file_format = file_format
 
         self._app_dependencies_provider.observation_tower.subscribe_multi(
@@ -24,11 +25,12 @@ class FileSelectorSettingsViewController(RWidget, TransmissionReceiverProtocol):
 
     def _setup_view(self):
         self._file_label = Label()
+        self._remove_file_button = PushButton("Remove file", self._remove_file)
         VerticalBoxLayout([
             self._file_label,
             HorizontalBoxLayout([
                 PushButton("Set file", self._select_file),
-                PushButton("Remove file", self._remove_file)
+                self._remove_file_button
             ])
             
         ]).set_layout_to_widget(self)
@@ -40,10 +42,13 @@ class FileSelectorSettingsViewController(RWidget, TransmissionReceiverProtocol):
             self._file_configuration_key)
         if file_name is None:
             self._file_label.set_text("no file selected")
+            self._remove_file_button.setEnabled(False)
         elif type(file_name) is str:
             self._file_label.set_text(file_name)
+            self._remove_file_button.setEnabled(True)
         else:
             self._file_label.set_text("Error: incompatible file name")
+            self._remove_file_button.setEnabled(False)
 
     def _select_file(self):
         file_path, _ = QFileDialog.getOpenFileName(self,
@@ -58,10 +63,13 @@ class FileSelectorSettingsViewController(RWidget, TransmissionReceiverProtocol):
                 mutable_configuration)
 
     def _remove_file(self):
-        mutable_configuration = self._configuration_manager.mutable_configuration()
-        mutable_configuration.set_configuration_for_key(
-            self._file_configuration_key, None)
-        self._configuration_manager.save_configuration(mutable_configuration)
+        file_name = self._configuration_manager.configuration.configuration_for_key(
+            self._file_configuration_key)
+        if self._router.prompt_accept("Remove file?", f"Are you sure you want to remove {file_name}?"):
+            mutable_configuration = self._configuration_manager.mutable_configuration()
+            mutable_configuration.set_configuration_for_key(
+                self._file_configuration_key, None)
+            self._configuration_manager.save_configuration(mutable_configuration)
 
     def handle_observation_tower_event(self, event: TransmissionProtocol) -> None:
         if type(event) is ConfigurationUpdatedEvent:

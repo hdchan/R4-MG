@@ -43,17 +43,15 @@ class MatchResourceAssetRetriever(CustomDirectorySearchDataSourceDelegate):
                                                         mapping):
         self._deployment_resource = deployment_resource
         def filter_fn(individual_mapping):
-            if individual_mapping['Card Name'] == search_config.card_name:
+            if individual_mapping['Card Name'].strip() == search_config.card_name:
                 if 'subtitle' in search_config.metadata:
-                    return individual_mapping['Card Subtitle'] == search_config.metadata['subtitle']
-                else:
-                    return True
+                    return individual_mapping['Card Subtitle'].strip() == search_config.metadata['subtitle']
+                return True # return true for bases without subtitle
             return False
         results = list(filter(filter_fn ,mapping))
         if len(results) > 0:
-
             mapped_search_config = SearchConfiguration()
-            mapped_search_config.card_name = results[0]['Asset Name']
+            mapped_search_config.card_name = results[0]['Asset Name'].strip()
             self._data_source_custom_directory_search.search(mapped_search_config)
 
     def ds_completed_search_with_result(self,
@@ -103,12 +101,15 @@ class DataSourceMatchesResourceDeployment(DataSourceMatchesResourceDeploymentPro
         self._match_to_custom_asset_map = []
         file_path = self._configuration_manager.configuration.configuration_for_key(
             self.match_to_custom_asset_map_file_key)
-        file_path = Path(file_path)
-        if file_path.is_file():
-            with open(file_path, newline='', encoding='utf-8') as file:
-                reader = csv.DictReader(file)
-                for i, row in enumerate(reader):
-                    self._match_to_custom_asset_map.append(row)
+        try:
+            file_path = Path(file_path)
+            if file_path.is_file():
+                with open(file_path, newline='', encoding='utf-8') as file:
+                    reader = csv.DictReader(file)
+                    for i, row in enumerate(reader):
+                        self._match_to_custom_asset_map.append(row)
+        except Exception as e:
+            pass
 
     @property
     def match_to_custom_asset_map_file_key(self) -> str:
