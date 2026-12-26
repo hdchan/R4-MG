@@ -17,6 +17,7 @@ class AppUIConfiguration():
         
     class Keys:
         DRAFT_LIST_STYLES = 'draft_list_styles'
+        MATCH_TO_CUSTOM_ASSET_MAP_FILE_KEY = 'matches_card_to_custom_asset_mapper_file'
         MELEE_GG_CLIENT_ID = 'melee_gg_client_id'
         MELEE_GG_CLIENT_SECRET = 'melee_gg_client_secret'
         PLAYER_STANDINGS_LIST_STYLES = 'player_standings_list_styles'
@@ -39,6 +40,10 @@ class AppUIConfiguration():
         if styles_json is not None:
             return DraftListStyleSheet.from_json(styles_json)
         return DraftListStyleSheet.default_style()
+
+    @property
+    def match_to_custom_asset_map_file(self) -> str | None:
+        return self._configuration.configuration_for_key(self.Keys.MATCH_TO_CUSTOM_ASSET_MAP_FILE_KEY)
 
     @property
     def melee_gg_client_id(self) -> str | None:
@@ -83,6 +88,9 @@ class AppUIConfiguration():
 class MutableAppUIConfiguration(AppUIConfiguration):
     def set_draft_list_styles(self, value: DraftListStyleSheet):
         self._configuration.set_configuration_for_key(self.Keys.DRAFT_LIST_STYLES, value.to_data())
+
+    def set_match_to_custom_asset_map_file(self, value: str | None):
+        self._configuration.set_configuration_for_key(self.Keys.MATCH_TO_CUSTOM_ASSET_MAP_FILE_KEY, value)
 
     def set_melee_gg_client_id(self, value: str):
         self._configuration.set_configuration_for_key(self.Keys.MELEE_GG_CLIENT_ID, value)

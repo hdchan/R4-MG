@@ -48,6 +48,13 @@ class AppMenuBarBuilder:
                 RActionMenuItem("Clear cache", confirm_clear_cache),
             ])
 
+    def build_match_resource_deployment_menu_bar(self, window: QMainWindow) -> RMenuBarBuilder:
+        return RMenuBarBuilder([
+            self.image_preview_view_toggle_menu(),
+        ]) \
+            .set_to_window(window) \
+            .add_menus(self.shared_menu_bar_items(initial_settings_tab_index=5))
+
     def build_draft_list_menu_bar(self, window: QMainWindow) -> RMenuBarBuilder:
         return RMenuBarBuilder([
             self.draft_list_actions_menu(),

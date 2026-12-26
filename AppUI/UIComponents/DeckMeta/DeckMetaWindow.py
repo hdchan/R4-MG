@@ -20,4 +20,4 @@ class DeckMetaWindow(AppWindow):
         self._router = app_dependencies_provider.router
         self._menu_bar_builder = AppMenuBarBuilder(app_dependencies_provider)
         self.setWindowTitle("Deck Meta")
-        # self._menu_bar_builder.build_image_deployment_menu_bar(self)
+        

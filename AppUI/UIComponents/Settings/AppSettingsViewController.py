@@ -13,6 +13,7 @@ from .PlayerStandingsListSettingsViewController import (
 )
 from .ToggleSettingsViewController import ToggleSettingsViewController
 from .MeleeGGSettingsViewController import MeleeGGSettingsViewController
+from .MatchResourceDeploymentSettings import MatchResourceDeploymentSettings
 
 class AppSettingsViewController(RWidget):
 
@@ -32,7 +33,8 @@ class AppSettingsViewController(RWidget):
             (DraftListSettingsViewController(self._app_dependencies_provider), "Draft List"),
             (ToggleSettingsViewController(self._app_dependencies_provider), "Toggles"),
             (PlayerStandingsListSettingsViewController(self._app_dependencies_provider), "Player Standings List"),
-            (MeleeGGSettingsViewController(self._app_dependencies_provider), "Melee.gg")
+            (MeleeGGSettingsViewController(self._app_dependencies_provider), "Melee.gg"),
+            (MatchResourceDeploymentSettings(self._app_dependencies_provider), "Match Resource Deployment"),
         ]
         
         self._tab_widget = RTabWidget(self._children)

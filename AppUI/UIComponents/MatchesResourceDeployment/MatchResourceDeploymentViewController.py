@@ -93,7 +93,6 @@ class DeploymentImagePreviewViewController(RWidget,
     def dds_deployment_destination_selection_changed(self, deployment_card_resource: DeploymentCardResource | None):
         self._data_source_matches_resource_deployment.save_deployment_configuration(
             deployment_card_resource=deployment_card_resource, index_path=self._index_path)
-        self._data_source_matches_resource_deployment.reload_custom_asset_map_file()
         self._sync_ui()
 
     def handle_observation_tower_event(self, event: TransmissionProtocol) -> None:

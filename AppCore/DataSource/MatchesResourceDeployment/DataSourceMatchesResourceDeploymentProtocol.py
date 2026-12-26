@@ -122,13 +122,6 @@ class MatchDeploymentConfiguration(Codable):
 
 class DataSourceMatchesResourceDeploymentProtocol:
 
-    def reload_custom_asset_map_file(self):
-        raise NotImplementedError
-
-    @property
-    def match_to_custom_asset_map_file_key(self) -> str:
-        raise NotImplementedError
-
     @property
     def match_list(self) -> list[Match]:
         return []

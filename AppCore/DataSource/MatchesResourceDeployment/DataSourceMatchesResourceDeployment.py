@@ -72,7 +72,6 @@ class MatchResourceAssetRetriever(CustomDirectorySearchDataSourceDelegate):
 class DataSourceMatchesResourceDeployment(DataSourceMatchesResourceDeploymentProtocol):
 
     class Keys:
-        MATCH_TO_CUSTOM_ASSET_MAP_FILE_KEY = 'matches_card_to_custom_asset_mapper_file'
         MATCH_RESOURCE_DEPLOYMENT_CONFIGURATION_KEY = 'match_resource_deployment_configuration_map'
 
     def __init__(self,
@@ -87,7 +86,6 @@ class DataSourceMatchesResourceDeployment(DataSourceMatchesResourceDeploymentPro
 
         self._match_list: list[Match] = []
         self._load_match_deployment_config()
-        self._load_match_to_custom_asset_mapper()
 
     def _load_match_deployment_config(self):
         self._matches_deployment_configuration = MatchDeploymentConfiguration([
@@ -96,27 +94,6 @@ class DataSourceMatchesResourceDeployment(DataSourceMatchesResourceDeploymentPro
             self.Keys.MATCH_RESOURCE_DEPLOYMENT_CONFIGURATION_KEY, MatchDeploymentConfiguration)
         if loaded_match_resource_deployment_config:
             self._matches_deployment_configuration = loaded_match_resource_deployment_config
-
-    def _load_match_to_custom_asset_mapper(self):
-        self._match_to_custom_asset_map = []
-        file_path = self._configuration_manager.configuration.configuration_for_key(
-            self.match_to_custom_asset_map_file_key)
-        try:
-            file_path = Path(file_path)
-            if file_path.is_file():
-                with open(file_path, newline='', encoding='utf-8') as file:
-                    reader = csv.DictReader(file)
-                    for i, row in enumerate(reader):
-                        self._match_to_custom_asset_map.append(row)
-        except Exception as e:
-            pass
-
-    @property
-    def match_to_custom_asset_map_file_key(self) -> str:
-        return self.Keys.MATCH_TO_CUSTOM_ASSET_MAP_FILE_KEY
-
-    def reload_custom_asset_map_file(self):
-        self._load_match_to_custom_asset_mapper()
 
     @property
     def match_list(self) -> list[Match]:
@@ -169,6 +146,21 @@ class DataSourceMatchesResourceDeployment(DataSourceMatchesResourceDeploymentPro
                 x) for x in match_resource_deployment_map.player_resources]
             return mapped_deployment_resources
 
+        def _load_match_to_custom_asset_mapper():
+            result = []
+            file_path = self._configuration_manager.configuration.configuration_for_key(
+                self.match_to_custom_asset_map_file_key)
+            try:
+                file_path = Path(file_path)
+                if file_path.is_file():
+                    with open(file_path, newline='', encoding='utf-8') as file:
+                        reader = csv.DictReader(file)
+                        for i, row in enumerate(reader):
+                            result.append(row)
+                return result
+            except Exception as e:
+                return result
+
         _match_resource_deployment_map = _mapped_deployment_resources(
             index=index)
 
@@ -179,10 +171,14 @@ class DataSourceMatchesResourceDeployment(DataSourceMatchesResourceDeploymentPro
                 match_deployment_resource = col
                 resource_search_config = competitor_row.search_config[j]
 
+                # Unstage the specific resource, don't blanket unstage all
+                self._data_source_image_resource_deployer.unstage_resource(match_deployment_resource)
+                mapper = _load_match_to_custom_asset_mapper()
+
                 asset_retriever = MatchResourceAssetRetriever(
                     self._core_dependencies_internal_provider)
                 asset_retriever.retrieve_asset_and_stage_to_deployment_resource(
-                    resource_search_config, match_deployment_resource, self._match_to_custom_asset_map)
+                    resource_search_config, match_deployment_resource, mapper)
 
     def add_new_match_configuration(self):
         # 1v1 two cards

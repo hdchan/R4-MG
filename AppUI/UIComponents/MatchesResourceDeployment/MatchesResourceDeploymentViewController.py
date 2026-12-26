@@ -14,9 +14,7 @@ from AppUI.UIComponents.Misc.EditableTabWidgetViewController import (
     EditableTabWidgetViewController,
     EditableTabWidgetViewControllerDelegate,
 )
-from AppUI.UIComponents.Misc.FileSelectorSettingsViewController import (
-    FileSelectorSettingsViewController,
-)
+
 from R4UI import (
     HorizontalBoxLayout,
     HorizontalSplitterWidget,
@@ -25,7 +23,6 @@ from R4UI import (
     RActionMenuItem,
     RHorizontalExpandingSpacerWidget,
     RMenuListBuilder,
-    RVerticallyExpandingSpacerWidget,
     RWidget,
     VerticalLayoutWidget,
 )
@@ -92,17 +89,13 @@ class MatchesResourceDeploymentViewController(RWidget,
                 ])
             ]),
 
-            VerticalLayoutWidget([
-                FileSelectorSettingsViewController(
-                    self._app_dependencies_provider, self._data_source_matches_resource_deployment.match_to_custom_asset_map_file_key, "CSV (*.csv)"),
-                RVerticallyExpandingSpacerWidget()
-            ])
+            
         ]).set_layout_to_widget(self)
 
-        self._splitter_widget.set_sizes([300, 600, 200])
+        self._splitter_widget.set_sizes([300, 600])
         self._splitter_widget.set_stretch_factor(0, 1)  # prevent search pane from stretching
         self._splitter_widget.set_stretch_factor(1, 2)  # allow deployment list to stretch
-        self._splitter_widget.set_stretch_factor(2, 1)  
+        # self._splitter_widget.set_stretch_factor(2, 1)  
 
 
         self._sync_ui()
